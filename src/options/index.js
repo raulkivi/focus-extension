@@ -53,7 +53,7 @@ function topicCard(topic) {
       onRemove: safely(() => store.update((s) => setKeywords(s, topic.id, keywordsOf(s, topic.id).filter((x) => x !== k)))),
     })));
   const input = keyed(h('input', {
-    type: 'text', name: 'keyword', placeholder: 'Add a keyword; end with * for prefixes',
+    type: 'text', name: 'keyword', placeholder: 'Add a keyword',
     'aria-label': `Add a keyword to ${topic.name}`, autocomplete: 'off',
   }), `kw-${topic.id}`);
   const add = safely(() => store.update((s) => setKeywords(s, topic.id, [...keywordsOf(s, topic.id), ...parseKeywords(input.value)])));

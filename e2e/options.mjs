@@ -4,6 +4,22 @@ import path from 'node:path';
 export async function run(h) {
   await h.setSettings();
   const options = await h.openExt('options');
+
+  // Placeholders must fit their inputs at every layout width, or the hint is cut off.
+  await options.waitForSelector('li.topic');
+  const cutOff = [];
+  for (const width of [1366, 1000, 700, 400]) {
+    await options.setViewportSize({ width, height: 800 });
+    cutOff.push(...await options.evaluate((w) => [...document.querySelectorAll('input[placeholder]')].filter((input) => {
+      const style = getComputedStyle(input);
+      const canvas = document.createElement('canvas').getContext('2d');
+      canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const room = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return canvas.measureText(input.placeholder).width > room;
+    }).map((input) => `${input.id || input.name} at ${w}px`), width));
+  }
+  await options.setViewportSize({ width: 1280, height: 720 });
+  h.check(`options placeholders fit their inputs${cutOff.length ? ` (cut off: ${cutOff.join(', ')})` : ''}`, cutOff.length === 0);
   await options.fill('#add-form input[name=name]', 'Chess');
   await options.fill('#add-form input[name=keywords]', 'openings, endgame');
   await options.click('#add-form button[type=submit]');
