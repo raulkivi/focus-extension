@@ -201,24 +201,27 @@ backups still import. The promo tiles do not show the name.
 
 ## Before submitting
 
+**Status:** version 0.2.1 was submitted for review by the owner on 2026-12-23. The store URL is added here once the
+item is published.
+
 - [x] Choose the name, and apply it.
 - [x] Open the privacy policy URL in a private window, to check that everyone can read it. Checked on 2026-12-23 without
       signing in: the privacy URL, the support URL and the homepage URL all answer.
 - [ ] Read Google's Generative AI Prohibited Uses Policy. Chrome's Prompt API documentation asks developers to follow it;
       its wording was not checked.
-- [ ] Register a [developer account](https://developer.chrome.com/docs/webstore/register) and pay the one-time fee
+- [x] Register a [developer account](https://developer.chrome.com/docs/webstore/register) and pay the one-time fee
       (a Google blog post says $5; the dashboard shows the amount).
-- [ ] Turn on 2-Step Verification for that Google Account; publishing requires it.
-- [ ] Complete the account details, including the trader or non-trader declaration.
+- [x] Turn on 2-Step Verification for that Google Account; publishing requires it.
+- [x] Complete the account details, including the trader or non-trader declaration.
 - [x] Set the version in `static/manifest.json`, then run `npm test`, `npm run build && npm run test:e2e` and `npm run zip`.
       Done for 0.2.1 (tag `v0.2.1`): the unit tests and the e2e suite pass.
-- [ ] Upload the zip in the Developer Dashboard: `youtube-focus-0.2.1.zip` from the
+- [x] Upload the zip in the Developer Dashboard: `youtube-focus-0.2.1.zip` from the
       [0.2.1 release](https://github.com/raulkivi/focus-extension/releases/tag/v0.2.1), which is byte-identical to
       `npm run zip` on that tag. It holds 15 files, with `manifest.json` at the top level.
-- [ ] Paste the texts above, upload the images, and use the repository's issues page as the support link.
-- [ ] Choose **Public** on the Distribution tab (the owner's decision). Unlisted, which only people with the link can
+- [x] Paste the texts above, upload the images, and use the repository's issues page as the support link.
+- [x] Choose **Public** on the Distribution tab (the owner's decision). Unlisted, which only people with the link can
       open, goes through the same review and stays an option for a trial.
-- [ ] Read the declarations on the Privacy tab, then submit for review. Leave automatic publishing ticked (the owner's
+- [x] Read the declarations on the Privacy tab, then submit for review. Leave automatic publishing ticked (the owner's
       decision). Unticking it would let an approved item wait up to 30 days for a manual Publish.
 
 What to expect, from the store's review page (opened 2026-12-23):
