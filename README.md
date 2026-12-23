@@ -1,5 +1,8 @@
 # Focus
 
+[![CI](https://github.com/raulkivi/focus-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/raulkivi/focus-extension/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/raulkivi/focus-extension/badge)](https://scorecard.dev/viewer/?uri=github.com/raulkivi/focus-extension)
+
 **Last changed:** 2026-12-30 · **Source:** https://github.com/raulkivi/focus-extension
 
 A Chrome extension (Manifest V3) that keeps your YouTube recommendations on topic. You define
@@ -178,6 +181,7 @@ cannot load extensions. To use another browser instead: `CHROMIUM_PATH=/path/to/
 (same for `npm run icons`, `npm run screenshots` and `npm run store-assets`).
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the unit tests, the build and the e2e test on every pull request.
+CodeQL, OpenSSF Scorecard and a hidden-Unicode scan run beside it, and Dependabot proposes updates weekly.
 
 The project is developed test-first. See [docs/architecture.md](docs/architecture.md) for the
 design and [docs/PLAN.md](docs/PLAN.md) for status and next steps.

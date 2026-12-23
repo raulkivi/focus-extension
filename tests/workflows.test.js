@@ -1,4 +1,4 @@
-// Guards the properties that make the release build trustworthy (docs/architecture.md, "Release build").
+// Guards the properties that make the workflows trustworthy (docs/architecture.md, "Release build").
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -6,6 +6,7 @@ import path from 'node:path';
 const DIR = path.resolve('.github/workflows');
 const read = (name) => (existsSync(path.join(DIR, name)) ? readFileSync(path.join(DIR, name), 'utf8') : '');
 const release = read('release.yml');
+const dependabot = path.resolve('.github/dependabot.yml');
 
 /** The text of one job: from its two-space-indented key to the next one. */
 const job = (name) => release.split(/^(?= {2}[\w-]+:$)/m).find((part) => part.startsWith(`  ${name}:\n`)) ?? '';
@@ -17,7 +18,30 @@ describe.each(readdirSync(DIR))('workflow %s', (name) => {
   });
 
   it('gives the token read access by default', () => {
-    expect(read(name)).toMatch(/^permissions:\n {2}contents: read\n/m);
+    expect(read(name)).toMatch(/^permissions:(\n {2}contents: read| read-all)\n/m);
+    expect(read(name).split(/^jobs:/m)[0]).not.toMatch(/:\s*write\b|write-all/);
+  });
+
+  it('checks out without keeping credentials', () => {
+    const checkouts = read(name).match(/uses:\s*actions\/checkout@/g) ?? [];
+    const kept = read(name).match(/persist-credentials:\s*false/g) ?? [];
+    expect(kept.length).toBe(checkouts.length);
+  });
+});
+
+describe('supply-chain workflows', () => {
+  it.each(['ci.yml', 'codeql.yml', 'scorecard.yml', 'unicode-smuggling-guard.yml'])('%s exists', (name) => {
+    expect(readdirSync(DIR)).toContain(name);
+  });
+});
+
+describe('dependabot', () => {
+  it('updates npm packages and actions, each after a cooldown', () => {
+    expect(existsSync(dependabot)).toBe(true);
+    const text = readFileSync(dependabot, 'utf8');
+    const ecosystems = [...text.matchAll(/package-ecosystem:\s*(\S+)/g)].map((m) => m[1]);
+    expect(ecosystems.sort()).toEqual(['github-actions', 'npm']);
+    expect(text.match(/default-days:\s*7/g)).toHaveLength(2);
   });
 });
 

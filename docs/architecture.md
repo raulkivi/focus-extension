@@ -57,6 +57,9 @@ Threats, ratings and open findings: [threat-model.md](threat-model.md).
   detect or undo the filtering. With video labels on, they can also read the names of matching topics.
 - CI (`.github/workflows/ci.yml`) runs unit tests, the build and the e2e smoke test on every PR, with read-only token permissions
   and actions pinned by commit SHA.
+- Supply chain: CodeQL (`codeql.yml`, JavaScript and workflows), OpenSSF Scorecard (`scorecard.yml`), a hidden-Unicode scan
+  (`unicode-smuggling-guard.yml`) and Dependabot for npm and actions with a 7-day cooldown. `tests/workflows.test.js`
+  checks that every action is pinned by commit SHA and that no workflow grants write access by default.
 
 ## SOLID notes
 
