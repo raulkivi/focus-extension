@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-23
+
+### Changed
+
+- The 128 px icon has 16 px of transparent padding around the artwork, as the Chrome Web Store asks. The toolbar icons
+  are unchanged.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added
@@ -39,5 +46,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Optional video labels and optional on-device AI fallback, both off by default.
 - Backup export and import.
 
-[Unreleased]: https://github.com/raulkivi/focus-extension/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/raulkivi/focus-extension/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/raulkivi/focus-extension/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/raulkivi/focus-extension/compare/8d0f37a...v0.2.0

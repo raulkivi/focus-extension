@@ -86,10 +86,42 @@ All show the extension on a mock feed. `npm run store-assets` renders them again
 | [images/screenshot-1-feed.png](images/screenshot-1-feed.png) | 1280x800 | Filtered feed, focus bar and popup |
 | [images/screenshot-2-show-them.png](images/screenshot-2-show-them.png) | 1280x800 | Hidden videos shown dimmed, with the optional labels on |
 | [images/screenshot-3-channel.png](images/screenshot-3-channel.png) | 1280x800 | A channel that is always hidden |
-| [images/screenshot-4-options.png](images/screenshot-4-options.png) | 1280x800 | Keywords and the title test |
+| [images/screenshot-4-options.png](images/screenshot-4-options.png) | 1280x800 | Topic cards with keywords, and the title test, enlarged |
 | [images/screenshot-5-welcome.png](images/screenshot-5-welcome.png) | 1280x800 | Topic packs on the welcome page |
 | [images/promo-small.png](images/promo-small.png) | 440x280 | Small promo tile (optional) |
 | [images/promo-marquee.png](images/promo-marquee.png) | 1400x560 | Marquee (optional, used only if the store features the item) |
+
+Checked against the store's image page on 2026-12-23:
+
+- Screenshots: all five are 1280x800 PNG without an alpha channel, full bleed. One is required, five is the maximum.
+- The store currently downscales every screenshot to 640x400. Screenshot 4 therefore shows only the topics part of
+  the options page, enlarged 1.3 times (owner's decision, 2026-12-23).
+- Promo tiles: 440x280 and 1400x560, PNG, both optional.
+- Store icon: the page says the 128x128 icon's artwork should be 96x96 with 16 pixels of transparent padding on each
+  side. `icon-128.png` has that padding since 0.2.1 (owner's decision, 2026-12-23); `tests/manifest.test.js` checks it.
+
+### Other fields
+
+| Field | Value |
+|---|---|
+| Homepage URL | `https://github.com/raulkivi/focus-extension` |
+| Support URL | `https://github.com/raulkivi/focus-extension/issues` |
+| Official URL | Leave empty: the pull-down offers only sites verified in Google Search Console |
+| Mature content | No |
+| YouTube video link | Leave empty |
+
+## Distribution tab
+
+| Field | Value |
+|---|---|
+| Visibility | Public, published as soon as the review passes (the owner's decision, confirmed 2026-12-23); Unlisted and Private go through the same review |
+| Regions | All regions |
+| Paid item | No |
+
+## Test instructions tab
+
+Leave it empty. The store's page says it is only useful when an item needs credentials or a paid account, and it is not
+required for publishing. Focus needs neither.
 
 ## Privacy tab
 
@@ -110,7 +142,7 @@ Saves the user's topics, keywords, channel lists and filter settings with chrome
 This is the content script's match pattern. The dashboard may ask for it as a host permission.
 
 ```text
-The content script reads the title, channel, description snippet and link of each listed video on the page and hides the ones that do not match the user's topics or channel lists. It also shows a small bar with the number of hidden items and, if the user turns it on, a label on each video with the reason it stays or goes. For a topic the user marks Human-made only, it also requests the watch page of each matching video from the same origin, without cookies, to read YouTube's AI label. This is the extension's only purpose and it works only on this site. The match covers the whole site because YouTube moves between the home page, search results and videos without loading a new page.
+The content script reads the title, channel, description snippet and link of each listed video on the page and hides the ones that do not match the user's topics or channel lists. It also shows a small bar with the number of hidden items and, if the user turns it on, a label on each video with the reason it stays or goes. For a topic the user marks Human-made only, it also requests the watch page of each matching video from the same origin, without cookies or a referrer, to read YouTube's AI label. This is the extension's only purpose and it works only on this site. The match covers the whole site because YouTube moves between the home page, search results and videos without loading a new page.
 ```
 
 ### Remote code
@@ -124,6 +156,7 @@ All JavaScript is bundled in the package. The extension loads no scripts from th
 ### Data use
 
 Suggested answers. The owner signs these declarations, so check them against the dashboard's own definitions.
+The owner chose "No" for web history on 2026-12-23.
 
 | Data type | Answer | Why |
 |---|---|---|
@@ -136,6 +169,8 @@ Suggested answers. The owner signs these declarations, so check them against the
 - Google has announced changes to this form for January 2027: an "I do not collect any user data" checkbox, an "Other
   user data" type for data that leaves the device and fits no other type, and a mandatory privacy policy URL. Do not
   tick the first one, because saved topics can leave the device through Chrome Sync. The new type may suit topics and settings.
+  The blog post (16 December 2026) names no day: a four-week transition starts when the form changes, and an email
+  in January gives the timeline.
 - The three certifications (no sale to third parties, no use unrelated to the single purpose, no use for
   creditworthiness or lending) are true of this code. Their exact wording was not checked.
 
@@ -167,24 +202,39 @@ backups still import. The promo tiles do not show the name.
 ## Before submitting
 
 - [x] Choose the name, and apply it.
-- [ ] Open the privacy policy URL in a private window, to check that everyone can read it.
+- [x] Open the privacy policy URL in a private window, to check that everyone can read it. Checked on 2026-12-23 without
+      signing in: the privacy URL, the support URL and the homepage URL all answer.
 - [ ] Read Google's Generative AI Prohibited Uses Policy. Chrome's Prompt API documentation asks developers to follow it;
       its wording was not checked.
 - [ ] Register a [developer account](https://developer.chrome.com/docs/webstore/register) and pay the one-time fee
       (a Google blog post says $5; the dashboard shows the amount).
 - [ ] Turn on 2-Step Verification for that Google Account; publishing requires it.
 - [ ] Complete the account details, including the trader or non-trader declaration.
-- [ ] Set the version in `static/manifest.json`, then run `npm test`, `npm run build && npm run test:e2e` and `npm run zip`.
-- [ ] Upload `youtube-focus.zip` in the Developer Dashboard.
+- [x] Set the version in `static/manifest.json`, then run `npm test`, `npm run build && npm run test:e2e` and `npm run zip`.
+      Done for 0.2.1 (tag `v0.2.1`): the unit tests and the e2e suite pass.
+- [ ] Upload the zip in the Developer Dashboard: `youtube-focus-0.2.1.zip` from the
+      [0.2.1 release](https://github.com/raulkivi/focus-extension/releases/tag/v0.2.1), which is byte-identical to
+      `npm run zip` on that tag. It holds 15 files, with `manifest.json` at the top level.
 - [ ] Paste the texts above, upload the images, and use the repository's issues page as the support link.
 - [ ] Choose **Public** on the Distribution tab (the owner's decision). Unlisted, which only people with the link can
       open, goes through the same review and stays an option for a trial.
-- [ ] Read the declarations on the Privacy tab, then submit for review.
+- [ ] Read the declarations on the Privacy tab, then submit for review. Leave automatic publishing ticked (the owner's
+      decision). Unticking it would let an approved item wait up to 30 days for a manual Publish.
+
+What to expect, from the store's review page (opened 2026-12-23):
+
+- Most reviews finish within a few days; some take up to a few weeks. After three weeks, contact developer support.
+- A new developer and a new extension are both named as reasons for a longer review. Focus asks for no broad host
+  permission and no sensitive permission, which the page names as the other reasons.
+- A new account can publish at most two extensions until it asks for more.
 
 ## Sources
 
-Checked on 2026-12-23 **through web search summaries only**: `developer.chrome.com` and `developers.google.com` could not
-be opened from the development environment. Open the pages before relying on exact wording.
+Two rounds on 2026-12-23. The first went **through web search summaries only**. In the second, these pages were opened
+directly: images, listing information, privacy fields, distribution, publish, register, test instructions, listing
+requirements, review process and the December 2026 updates. Still from summaries only, so open them before relying on
+the wording: the registration fee's amount, the 2-Step Verification requirement, the trader declaration, the name and
+summary limits, and the branding pages.
 
 - [Supplying images](https://developer.chrome.com/docs/webstore/images),
   [listing information](https://developer.chrome.com/docs/webstore/cws-dashboard-listing),

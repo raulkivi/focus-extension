@@ -15,6 +15,7 @@ const WIDTH = 1280;
 const CAPTION = 80;
 const PAGE = 800 - CAPTION;
 const PANEL = 400;
+const OPTIONS_ZOOM = 1.3;
 const icon = readFileSync('assets/icon.svg', 'utf8');
 const { channels: _channels, ...settings } = applyPacks(DEFAULT_SETTINGS, ['Rust programming', 'Chess']);
 
@@ -92,10 +93,13 @@ try {
     if (!channels.some((c) => c.name === loud && c.rule === 'block')) throw new Error('The popup did not list the channel');
   }, LOUD);
 
+  // The store shows screenshots at 640x400, so the options page is drawn enlarged, and only its topics part.
   const options = await openPage(ext('options'), WIDTH);
   await options.waitForSelector('li.topic');
+  await options.addStyleTag({ content: `body { zoom: ${OPTIONS_ZOOM}; } .opt-header, #add-form { display: none; }` });
   await options.fill('#probe', 'Async Rust with Tokio');
   await options.locator('#probe').blur();
+  await options.evaluate(() => window.scrollTo(0, 0));
   await pause(options);
   await screenshot('screenshot-4-options.png', 'Edit keywords and test a title to see why it stays', await shot(options));
 
