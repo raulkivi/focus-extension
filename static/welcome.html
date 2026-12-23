@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Welcome to Focus</title><link rel="stylesheet" href="ui.css"></head>
+<body class="welcome">
+  <main class="welcome-main">
+    <section class="welcome-picker" aria-labelledby="welcome-title">
+      <p class="welcome-brand">Focus is installed</p>
+      <h1 id="welcome-title">What do you come to YouTube for?</h1>
+      <p class="welcome-intro">Pick a few topics. Videos about them stay in your feed; everything else is hidden. Each pack starts with keywords you can edit later.</p>
+      <div class="pack-grid" id="packs"></div>
+      <form id="custom-form" class="custom-form">
+        <div class="custom-field">
+          <label for="custom">Or add your own topic</label>
+          <input id="custom" type="text" placeholder="e.g. Woodworking" autocomplete="off">
+        </div>
+        <button type="submit" class="secondary">Add</button>
+      </form>
+    </section>
+    <aside class="welcome-side" aria-label="Your focus">
+      <h2>Your feed will show</h2>
+      <ul id="picks" class="pick-list"></ul>
+      <p id="no-picks" class="muted">Nothing yet. Pick at least one topic.</p>
+      <fieldset class="surfaces" id="surfaces"><legend>Filter on</legend></fieldset>
+      <button type="button" id="start" class="primary" disabled>Start focusing</button>
+      <button type="button" id="skip" class="link">Skip, I will add topics later</button>
+      <p class="error" id="save-error"></p>
+      <p class="muted small">Matching runs in your browser. Topics sync through Chrome Sync if it is on.</p>
+    </aside>
+  </main>
+  <script src="welcome.js"></script>
+</body>
+</html>

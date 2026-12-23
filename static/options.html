@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus — Settings</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+  <header class="opt-header">
+    <div class="opt-wrap opt-header-inner">
+      <div class="opt-brand"><strong>Focus</strong> <span class="opt-muted">Settings</span></div>
+      <nav aria-label="Sections" class="opt-nav">
+        <a href="#topics">Topics</a>
+        <a href="#channels">Channels</a>
+        <a href="#where">Where to filter</a>
+        <a href="#breaks">Breaks</a>
+        <a href="#ai">AI</a>
+        <a href="#backup">Backup</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="opt-wrap opt-main">
+    <section id="topics" class="opt-section">
+      <h1>Focus topics</h1>
+      <p class="opt-muted">A video stays in your feed when its title, channel or description contains a keyword of an active topic. The topic name always counts as a keyword.</p>
+      <div class="opt-topics-layout">
+        <div class="opt-grid">
+          <ul id="topic-list" class="opt-cards"></ul>
+          <form id="add-form" class="opt-new" aria-labelledby="new-topic-title">
+            <h2 id="new-topic-title">New topic</h2>
+            <label for="new-name">Name</label>
+            <input id="new-name" type="text" name="name" placeholder="e.g. Guitar" required>
+            <label for="new-keywords">Keywords, comma separated</label>
+            <input id="new-keywords" type="text" name="keywords" placeholder="e.g. chords, fingerstyle, riff*">
+            <p class="error" id="add-error" role="alert"></p>
+            <button type="submit" class="primary">Add topic</button>
+          </form>
+        </div>
+        <aside aria-label="Test a video title" class="opt-aside">
+          <div class="card">
+            <h2>Test a video title</h2>
+            <label for="probe" class="opt-muted">Paste a title to see whether it stays in your feed.</label>
+            <input id="probe" type="text" name="probe" autocomplete="off">
+            <label for="probe-channel" class="opt-muted">Channel name (optional)</label>
+            <input id="probe-channel" type="text" name="probe-channel" autocomplete="off">
+            <div id="verdict" class="verdict" role="status" data-state="empty">
+              <strong id="verdict-title">Type a title</strong>
+              <span id="verdict-detail">The result appears here.</span>
+            </div>
+          </div>
+          <div class="opt-tip">
+            <strong>How matching works</strong>
+            <span>Whole words, any case, accents ignored: “rust” matches “Rust 2026” but not “trust”.</span>
+            <span>End a keyword with * to match its start: “lesson*” matches “lessons”.</span>
+            <span>c++, c# and f# work as written.</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="channels" class="opt-section">
+      <h2 class="opt-h2">Channels</h2>
+      <p class="opt-muted">These come before your topics. Hide Shorts still applies to channels you always show.</p>
+      <div class="opt-two">
+        <div class="card">
+          <h3 id="allow-title">Always show</h3>
+          <ul id="channels-allow" class="opt-channels" aria-labelledby="allow-title"></ul>
+        </div>
+        <div class="card">
+          <h3 id="block-title">Always hide</h3>
+          <ul id="channels-block" class="opt-channels" aria-labelledby="block-title"></ul>
+        </div>
+        <form id="channel-form" class="opt-new" aria-labelledby="new-channel-title">
+          <h3 id="new-channel-title">Add a channel</h3>
+          <label for="channel-name">Name, exactly as on YouTube</label>
+          <input id="channel-name" type="text" name="name" placeholder="e.g. Let's Get Rusty" autocomplete="off" required>
+          <label for="channel-handle">Handle (optional)</label>
+          <input id="channel-handle" type="text" name="handle" placeholder="e.g. @letsgetrusty" autocomplete="off" aria-describedby="handle-help">
+          <span id="handle-help" class="opt-muted">Tells apart channels with the same name, where YouTube shows the handle.</span>
+          <div class="opt-rule" role="radiogroup" aria-label="What to do with this channel">
+            <label class="opt-choice"><input type="radio" name="rule" value="allow" checked> Always show</label>
+            <label class="opt-choice"><input type="radio" name="rule" value="block"> Always hide</label>
+          </div>
+          <p class="error" id="channel-error" role="alert"></p>
+          <button type="submit" class="primary">Add channel</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="where" class="opt-section">
+      <h2 class="opt-h2">Where to filter</h2>
+      <p class="opt-muted">Search results you asked for are filtered too, unless you switch it off.</p>
+      <div id="surfaces" class="card opt-rows"></div>
+    </section>
+
+    <section id="breaks" class="opt-section">
+      <h2 class="opt-h2">Breaks</h2>
+      <p class="opt-muted">Pause comes back on by itself, so a quick look never turns into an evening.</p>
+      <div class="opt-two">
+        <fieldset id="pause-length" class="card">
+          <legend>Pause lasts</legend>
+          <label class="opt-choice"><input type="radio" name="pauseLength" value="15m"> 15 minutes</label>
+          <label class="opt-choice"><input type="radio" name="pauseLength" value="1h"> 1 hour</label>
+          <label class="opt-choice"><input type="radio" name="pauseLength" value="tomorrow"> Until tomorrow morning</label>
+        </fieldset>
+        <div class="card">
+          <label class="opt-choice"><input type="checkbox" name="focusBar">
+            <span><strong>Show the focus bar on YouTube</strong><span class="opt-muted">A small bar says how many videos were hidden, with Show and Pause.</span></span></label>
+          <label class="opt-choice"><input type="checkbox" name="dimHidden">
+            <span><strong>Dim instead of hide</strong><span class="opt-muted">Hidden videos stay in place, faded.</span></span></label>
+          <label class="opt-choice"><input type="checkbox" name="videoLabels">
+            <span><strong>Label each video with the reason</strong><span class="opt-muted">For example the matching topic, or “No topic matches” on dimmed videos.</span></span></label>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai" class="opt-section">
+      <h2 class="opt-h2">AI for unclear titles <span class="opt-muted">(experimental)</span></h2>
+      <p class="opt-muted">When no keyword matches, Chrome's built-in AI reads the title and channel and may keep the video. It runs on this computer; titles are not sent anywhere. It can be wrong, and it never overrides your channel lists or Hide Shorts.</p>
+      <div class="card">
+        <label class="opt-choice"><input type="checkbox" name="aiFallback" aria-describedby="ai-status">
+          <span><strong>Ask the on-device AI</strong><span class="opt-muted">Videos stay hidden until it answers.</span></span></label>
+        <p id="ai-status" class="opt-muted" role="status"></p>
+        <button type="button" id="ai-download" hidden>Download the model</button>
+      </div>
+    </section>
+
+    <section id="backup" class="opt-section">
+      <h2 class="opt-h2">Backup</h2>
+      <p class="opt-muted">Topics and channels sync through your Chrome profile when Chrome Sync is on. Nothing else leaves your browser.</p>
+      <div class="opt-actions">
+        <button type="button" id="export-topics">Export backup (.json)</button>
+        <button type="button" id="import-topics">Import backup</button>
+        <input type="file" id="import-file" accept="application/json" hidden>
+      </div>
+      <p class="error" id="save-error" role="alert"></p>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>
