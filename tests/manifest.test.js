@@ -39,3 +39,13 @@ describe('manifest icons', () => {
     expect(pngInfo(file)).toMatchObject({ width: Number(size), height: Number(size) });
   });
 });
+
+describe('icon source', () => {
+  const svg = readFileSync(path.resolve('assets/icon.svg'), 'utf8');
+
+  it('draws four focus brackets around a play triangle, not a ring', () => {
+    expect(svg.match(/data-part="bracket"/g)).toHaveLength(4);
+    expect(svg.match(/data-part="play"/g)).toHaveLength(1);
+    expect(svg).not.toContain('<circle');
+  });
+});

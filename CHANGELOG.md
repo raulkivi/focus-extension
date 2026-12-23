@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- New icon: a play triangle inside viewfinder brackets replaces the play triangle in a ring.
+
 ### Fixed
 
 - The keyword placeholder on the options page no longer gets cut off.

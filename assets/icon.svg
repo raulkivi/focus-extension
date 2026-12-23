@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <!-- Focus target with a play triangle: "focused video". -->
+  <!-- Viewfinder brackets around a play triangle: "focus on this video". -->
   <rect width="128" height="128" rx="28" fill="#3f3cbb"/>
-  <circle cx="64" cy="64" r="42" fill="none" stroke="#fff" stroke-width="12"/>
-  <path d="M53 44 L87 64 L53 84 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+  <g fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path data-part="bracket" d="M24 48 V24 H48"/>
+    <path data-part="bracket" d="M80 24 H104 V48"/>
+    <path data-part="bracket" d="M104 80 V104 H80"/>
+    <path data-part="bracket" d="M48 104 H24 V80"/>
+  </g>
+  <path data-part="play" d="M54 46 L84 64 L54 82 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
 </svg>

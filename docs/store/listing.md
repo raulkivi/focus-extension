@@ -1,5 +1,7 @@
 # Chrome Web Store listing
 
+**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+
 Text to paste into the Developer Dashboard, and what the owner has to decide and do. `tests/store.test.js` checks this
 file against `static/manifest.json`, so change both together.
 
@@ -152,7 +154,7 @@ legal advice.
   No search for the name in the store or in trademark registers was done.
 - If that becomes a problem, "Topic Filter for YouTube™" uses the "for" form that the guidelines allow, and "TopicKeeper"
   has no mark.
-- The icon (a white play triangle in a ring on indigo) does not copy YouTube's red logo.
+- The icon (a white play triangle inside viewfinder brackets on indigo) does not copy YouTube's red logo.
 
 The name appears in `static/`, the popup, the README and this folder; `tests/productName.test.js` and `tests/store.test.js`
 keep them in step. The package and the backup format keep the identifier `youtube-focus`, so existing
