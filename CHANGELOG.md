@@ -21,4 +21,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Optional video labels and optional on-device AI fallback, both off by default.
 - Backup export and import.
 
-[Unreleased]: https://github.com/raulkivi/focus-extension/compare/7f9246e...HEAD
+[Unreleased]: https://github.com/raulkivi/focus-extension/compare/8d0f37a...HEAD
