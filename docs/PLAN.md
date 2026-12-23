@@ -1,0 +1,92 @@
+# Plan
+
+## Decisions (agreed with the user)
+
+| Question | Decision |
+|----------|----------|
+| Matching | Local keywords (topic name + keywords), no network calls |
+| Off-topic videos | Hidden completely, with a counter on the badge and in the popup |
+| AI fallback | Chrome's built-in on-device model only, off by default, no new permission, no network requests by the extension |
+| Surfaces | Home feed, search results, watch sidebar, Shorts (each can be switched off) |
+| Stack | Manifest V3, plain JavaScript (ES modules) bundled with esbuild; Vitest + jsdom; Playwright e2e |
+
+## Phase 1: MVP ✅
+
+- [x] Core: text normalization, topics model, `KeywordMatcher`, pure topic operations
+- [x] `SettingsStore` behind a storage adapter (`chrome.storage.sync`)
+- [x] Content script: surface detection, extraction for rich-item, lockup, search and compact renderers
+- [x] Shorts shelf and Shorts video hiding
+- [x] Live re-filtering on settings change, SPA navigation and lazy loading
+- [x] Popup: master switch, per-surface switches, hidden count, active topics
+- [x] Options page: add, remove, enable/disable topics and edit keywords
+- [x] Toolbar badge with the hidden count
+- [x] Toolbar/extension icons (SVG source, rendered PNGs; manifest test checks sizes)
+- [x] Unit tests (88) and e2e smoke test (8 checks) in Chromium
+- [x] Selectors checked against live YouTube (2026-10-28): home, search and watch pages. Fixed camelCase
+      lockup classes (channel names were not read) and bare lockups in search results (were not filtered)
+- [x] README screenshots and demo GIF, rendered from a mock feed by `npm run screenshots`
+
+## Security hardening ✅
+
+- [x] Explicit extension-page CSP (`script-src 'self'; object-src 'none'`), checked by the manifest test
+- [x] Badge text accepts only positive integers, capped at `999+`
+- [x] Popup and options show storage write errors (for example sync quota) instead of failing silently
+- [x] CI workflow: unit tests, build and e2e smoke test on every PR
+- [x] e2e launches full Chromium (`channel: 'chromium'`); the default headless shell cannot load extensions
+
+## Known limitations
+
+- YouTube changes its markup without notice. Selectors were last checked against the live site on
+  2026-12-22 (search and watch) and 2026-12-23 (home); recheck them with `npm run check:live`. It is run by hand; CI uses fixtures and cannot
+  notice a change on YouTube. The signed-in home feed needs a manual look.
+- Ads (`ytd-ad-slot-renderer`) are not filtered.
+- Keyword matching misses videos that use other words for a topic. Add synonyms as keywords, or try the AI fallback.
+- The AI fallback has been tested only with a fake model; the quality and speed of its real answers are unknown.
+- Mobile (`m.youtube.com`) is not supported.
+
+## Phase 2a: UX redesign
+
+Task specs, decisions and order: [ux-redesign.md](ux-redesign.md).
+
+- [x] Wave 1: UX-1 settings schema, UX-2 pause logic, UX-3 count breakdown, UX-4 dim mode, UX-6 UI tokens and
+      components, UX-10a explain a match, UX-11 topic packs, UX-12a backup format
+- [x] Wave 2: UX-5 content session (pause, auto-resume, reveal), UX-7a popup view model
+- [x] Wave 3: UX-7b popup, UX-8 popup first run, UX-9 options page, UX-12b backup UI, UX-13 welcome page,
+      UX-14 focus bar on YouTube
+  - Live check, 2026-10-29 (signed out, 1366×800, headless Chromium): on a search page the bar sits at the
+    bottom left above YouTube's content, clear of the masthead; it was widened to 760 px so it stays on one row.
+    The signed-out home feed shows nothing to hide, so no bar there. The miniplayer (bottom right) was not
+    exercised.
+- [x] Wave 4: UX-16 e2e coverage, UX-17 docs, diagram and visuals
+- [x] UX-18 topic tags on kept videos: merged with the "why was this hidden / kept" overlay into video labels (Phase 2 ideas)
+
+## Selector drift
+
+- [x] `npm run check:live`: visits live YouTube signed out and reports unreadable titles or channels, and videos
+      that no selector reaches (the fault found on 2026-10-28)
+- [x] Search and watch pages rechecked on 2026-12-22 (signed out): 20 of 20 items read on each, none missed, so
+      no selector change was needed
+- [x] Signed-in home feed checked by hand by the owner on 2026-12-23, with the channel lists
+
+## Phase 2b: channel allowlist and blocklist ✅
+
+Decisions, design and tasks: [channel-lists.md](channel-lists.md).
+
+- [x] CH-1: channel model and pure list operations (`src/core/channels.js`)
+- [x] CH-2 to CH-8: storage, rules, options page with the title test, backup, copy
+- [x] CH-9: always show or hide the current channel from the popup
+- [x] CH-10: component diagram, README screenshots and demo GIF
+
+## Phase 2 ideas
+
+- [x] "Why was this hidden / kept" overlay, merged with UX-18 topic tags into one feature, **video labels**: the
+      `videoLabels` setting (off by default, the owner's decision) puts the reason on each video
+  - Live check, 2026-12-23 (signed out, search and watch, light and dark): labels sit on the thumbnail's top corner,
+    move nothing and cause no scan loop. The owner checked the signed-in home feed. Not checked live: in-app navigation between videos.
+- [x] Optional on-device AI fallback for titles without a keyword match, off by default: [ai-fallback.md](ai-fallback.md)
+  - The owner tried it with the real model on 2026-12-23 and reported that it works
+- [ ] Chrome Web Store listing
+  - [x] Material prepared in [store/](store/listing.md): listing text, privacy statement, screenshots and promo tiles
+        (`npm run store-assets`), kept in step with the manifest by `tests/store.test.js`
+  - [x] Name: "Focus", chosen by the owner, because "YouTube Focus" starts with Google's trademark
+  - [ ] Owner: submit, following the checklist there

@@ -1,0 +1,59 @@
+/**
+ * Every YouTube DOM selector lives here. When YouTube changes its markup,
+ * this is the only file that should need editing.
+ */
+
+/** Video items to evaluate, per surface (scoped to that surface's container). */
+export const VIDEO_ITEMS = {
+  home: 'ytd-browse[page-subtype="home"] ytd-rich-item-renderer',
+  search: [
+    'ytd-search ytd-video-renderer',
+    'ytd-search ytd-item-section-renderer > #contents > yt-lockup-view-model',
+  ].join(', '),
+  watch: [
+    'ytd-watch-next-secondary-results-renderer ytd-compact-video-renderer',
+    'ytd-watch-next-secondary-results-renderer yt-lockup-view-model',
+  ].join(', '),
+};
+
+/**
+ * Shorts shelves. `hide` is the ancestor to hide when it exists, so the
+ * shelf's heading and spacing disappear too.
+ */
+export const SHORTS_SHELVES = [
+  { match: 'ytd-rich-shelf-renderer[is-shorts]', hide: 'ytd-rich-section-renderer' },
+  { match: 'ytd-reel-shelf-renderer' },
+  { match: 'grid-shelf-view-model' },
+];
+
+/**
+ * Inside a video item: first non-empty match wins.
+ * Lockup classes exist in BEM (`yt-…__title`) and camelCase (`yt…Title`) spellings; YouTube moved to camelCase in 2026.
+ */
+export const TITLE = [
+  '#video-title',
+  '.ytLockupMetadataViewModelTitle',
+  '.yt-lockup-metadata-view-model__title',
+  'h3[title]',
+  '#video-title-link[title]',
+];
+export const CHANNEL = [
+  'ytd-channel-name #text',
+  '#channel-name #text',
+  '.ytContentMetadataViewModelMetadataText',
+  '.yt-content-metadata-view-model__metadata-text',
+];
+/** Search results have it; watch-sidebar lockups do not (checked live, December 2026). */
+export const CHANNEL_LINK = 'a[href^="/@"], a[href^="/channel/"]';
+/** Watch page: the channel of the video being watched. */
+export const WATCH_CHANNEL_LINK = 'ytd-watch-metadata ytd-channel-name a';
+export const DESCRIPTION = ['.metadata-snippet-text', '#description-text'];
+export const SHORTS_LINK = 'a[href^="/shorts/"], a[href*="youtube.com/shorts/"]';
+
+/** Used only by the live selector check (`npm run check:live`): where each surface's videos can appear. */
+export const SURFACE_ROOTS = {
+  home: 'ytd-browse[page-subtype="home"]',
+  search: 'ytd-search',
+  watch: 'ytd-watch-next-secondary-results-renderer',
+};
+export const VIDEO_LINK = 'a[href*="/watch?v="]';

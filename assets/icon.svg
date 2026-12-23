@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Focus target with a play triangle: "focused video". -->
+  <rect width="128" height="128" rx="28" fill="#3f3cbb"/>
+  <circle cx="64" cy="64" r="42" fill="none" stroke="#fff" stroke-width="12"/>
+  <path d="M53 44 L87 64 L53 84 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+</svg>
