@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest a change or an addition
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Suggested solution
+  - type: checkboxes
+    id: limits
+    attributes:
+      label: Limits
+      options:
+        - label: This needs no new permission and no network request by the extension, or I explain above why it is worth one.

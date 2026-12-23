@@ -1,5 +1,7 @@
 # Focus
 
+**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+
 A Chrome extension (Manifest V3) that keeps your YouTube recommendations on topic. You define
 **focus topics** (for example *Rust* with keywords `cargo, tokio`), and the extension hides every
 recommended video that doesn't match one of them.
@@ -142,6 +144,15 @@ after a YouTube redesign:
 2. Inspect a feed item in DevTools.
 3. Add the new markup to the fixtures, so a test fails.
 4. Update the selectors until the test passes.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Changes are listed in
+[CHANGELOG.md](CHANGELOG.md).
+
+## Security
+
+Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
