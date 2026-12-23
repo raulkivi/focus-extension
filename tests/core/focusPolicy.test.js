@@ -16,13 +16,17 @@ describe('FocusPolicy', () => {
     ['without active topics a blocked channel is hidden', { rule: 'block', hasActiveTopics: false }, { keep: false, reason: 'blocked' }],
   ])('%s', (_name, setup, expected) => {
     expect(policy(setup).decide({})).toEqual(expected);
-    expect(policy(setup).shouldHide({})).toBe(!expected.keep);
   });
 
   it('is active when a topic is active or a channel is blocked', () => {
     expect(policy({ hasActiveTopics: false }).active).toBe(false);
     expect(policy({ hasActiveTopics: true }).active).toBe(true);
     expect(policy({ hasActiveTopics: false, hasBlocks: true }).active).toBe(true);
+  });
+
+  it('exposes only decide and active, the interface FeedFilter uses', () => {
+    const members = Object.getOwnPropertyNames(FocusPolicy.prototype).filter((name) => name !== 'constructor');
+    expect(members.sort()).toEqual(['active', 'decide']);
   });
 });
 
@@ -57,7 +61,7 @@ describe('createFocusPolicy', () => {
       topics: [{ id: 'r', name: 'Rust', keywords: [], enabled: true }],
       channels: [{ id: 'a', name: 'Rusty', handle: null, rule: 'block' }],
     });
-    expect(p.shouldHide({ title: 'Rust', channel: 'Rusty' })).toBe(true);
-    expect(p.shouldHide({ title: 'Rust', channel: 'Jon' })).toBe(false);
+    expect(p.decide({ title: 'Rust', channel: 'Rusty' })).toEqual({ keep: false, reason: 'blocked' });
+    expect(p.decide({ title: 'Rust', channel: 'Jon' }).keep).toBe(true);
   });
 });
