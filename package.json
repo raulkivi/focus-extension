@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "Chrome extension that filters YouTube recommendations down to your focus topics",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raulkivi/focus-extension.git"
+  },
+  "homepage": "https://github.com/raulkivi/focus-extension#readme",
+  "bugs": {
+    "url": "https://github.com/raulkivi/focus-extension/issues"
+  },
   "private": true,
   "type": "module",
   "scripts": {
