@@ -31,10 +31,6 @@ export class FocusPolicy {
     const aiTopicId = this.fallback.topicFor(video);
     return aiTopicId ? { keep: true, reason: 'ai', topicId: aiTopicId } : { keep: false, reason: 'no-match' };
   }
-
-  shouldHide(video) {
-    return !this.decide(video).keep;
-  }
 }
 
 export const createFocusPolicy = ({ topics, channels }, fallback) =>
