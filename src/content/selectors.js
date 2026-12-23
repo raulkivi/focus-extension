@@ -50,6 +50,13 @@ export const WATCH_CHANNEL_LINK = 'ytd-watch-metadata ytd-channel-name a';
 export const DESCRIPTION = ['.metadata-snippet-text', '#description-text'];
 export const SHORTS_LINK = 'a[href^="/shorts/"], a[href*="youtube.com/shorts/"]';
 
+/**
+ * Search: a course or playlist lockup draws a stack above its thumbnail, which then starts STACK_OFFSET_PX below
+ * the item's top. A direct child of the item (checked live, December 2026).
+ */
+export const STACKED_THUMBNAIL = '.ytLockupViewModelCollectionStack2';
+export const STACK_OFFSET_PX = 10;
+
 /** Used only by the live selector check (`npm run check:live`): where each surface's videos can appear. */
 export const SURFACE_ROOTS = {
   home: 'ytd-browse[page-subtype="home"]',

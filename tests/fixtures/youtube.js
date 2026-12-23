@@ -39,6 +39,24 @@ export const lockupItemCamel = (title, channel = 'Some Channel', href = '/watch?
     </yt-lockup-metadata-view-model>
   </yt-lockup-view-model>`;
 
+// Course or playlist result in search: the host draws a stack above the thumbnail (seen live, December 2026).
+export const stackedLockupItem = (title, channel = 'Some Channel', href = '/watch?v=xyz&list=PL1') => `
+  <yt-lockup-view-model class="ytd-item-section-renderer lockup ytLockupViewModelWrapper">
+    <div class="ytLockupViewModelHost ytLockupViewModelHorizontal ytLockupViewModelCollectionStack2">
+      <a href="${href}" class="ytLockupViewModelContentImage"></a>
+      <div class="ytLockupViewModelMetadata">
+        <yt-lockup-metadata-view-model class="ytLockupMetadataViewModelHost">
+          <h3 class="ytLockupMetadataViewModelHeadingReset" title="${title}">
+            <a class="ytLockupMetadataViewModelTitle"><span>${title}</span></a>
+          </h3>
+          <div class="ytContentMetadataViewModelMetadataRow">
+            <span class="ytContentMetadataViewModelMetadataText">${channel}</span>
+          </div>
+        </yt-lockup-metadata-view-model>
+      </div>
+    </div>
+  </yt-lockup-view-model>`;
+
 /** Home feed wraps lockups in a rich item. */
 export const richLockupItem = (title, channel) => `<ytd-rich-item-renderer>${lockupItemCamel(title, channel)}</ytd-rich-item-renderer>`;
 
