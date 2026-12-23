@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { AttributeLabeler, LABEL_ATTR } from '../../src/content/labeler.js';
+import { STACKED_THUMBNAIL, STACK_OFFSET_PX } from '../../src/content/selectors.js';
+import * as yt from '../fixtures/youtube.js';
 
 const STYLE = 'style[data-youtube-focus-labels]';
 
@@ -51,5 +53,23 @@ describe('AttributeLabeler', () => {
     observer.observe(document.documentElement, { attributes: true, childList: true, subtree: true });
     labeler.apply(document, new Map([[a, 'Rust']]));
     expect(observer.takeRecords()).toEqual([]);
+  });
+
+  it('moves the label down on a stacked thumbnail, which starts below the item top', () => {
+    labeler.apply(document, new Map([[a, 'Rust']]));
+    const css = document.querySelector(STYLE).textContent;
+    expect(css).toContain(`[${LABEL_ATTR}]:has(> ${STACKED_THUMBNAIL})::after { top: ${4 + STACK_OFFSET_PX}px; }`);
+  });
+});
+
+describe('STACKED_THUMBNAIL', () => {
+  const item = (html) => {
+    document.body.innerHTML = html;
+    return document.querySelector('yt-lockup-view-model');
+  };
+
+  it('finds the stack of a course result and nothing in a plain lockup', () => {
+    expect(item(yt.stackedLockupItem('Rust course')).querySelector(`:scope > ${STACKED_THUMBNAIL}`)).not.toBe(null);
+    expect(item(yt.lockupItemCamel('Rust talk')).querySelector(`:scope > ${STACKED_THUMBNAIL}`)).toBe(null);
   });
 });
