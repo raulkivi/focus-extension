@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
 ### Added
 
 - **Human-made only** switch on each topic, off by default: hides the topic's videos that YouTube labels as made with AI.
@@ -37,4 +39,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Optional video labels and optional on-device AI fallback, both off by default.
 - Backup export and import.
 
-[Unreleased]: https://github.com/raulkivi/focus-extension/compare/8d0f37a...HEAD
+[Unreleased]: https://github.com/raulkivi/focus-extension/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/raulkivi/focus-extension/compare/8d0f37a...v0.2.0

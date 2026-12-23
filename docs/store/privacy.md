@@ -2,7 +2,7 @@
 
 **Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
 
-Applies to version 0.1.0 and later builds from this repository.
+Applies to version 0.2.0 and later builds from this repository.
 
 Focus is a Chrome extension that filters the videos you see on `www.youtube.com`. It does this inside your browser. It has no
 server and contains no analytics, advertising or tracking code. The developer receives no data from it.

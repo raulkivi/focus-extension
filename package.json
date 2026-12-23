@@ -1,6 +1,6 @@
 {
   "name": "youtube-focus",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Chrome extension that filters YouTube recommendations down to your focus topics",
   "license": "MIT",
   "repository": {
