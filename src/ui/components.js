@@ -1,22 +1,44 @@
 import { h } from './dom.js';
+import { HELP_URL } from './help.js';
+
+// `h()` would turn an undefined title into the text "undefined".
+const tooltip = (title) => (title === undefined ? {} : { title });
 
 /** Accessible on/off toggle; the caller re-renders with the new `checked`. */
-export function switchButton({ checked, label, onToggle }) {
+export function switchButton({ checked, label, title, onToggle }) {
   return h('button', {
     type: 'button', className: 'switch', role: 'switch',
-    'aria-checked': String(!!checked), 'aria-label': label, onClick: () => onToggle(),
+    'aria-checked': String(!!checked), 'aria-label': label, ...tooltip(title), onClick: () => onToggle(),
   }, h('span', { className: 'switch-track' }, h('span', { className: 'switch-knob' })));
 }
 
 /** Toggle button (or a plain label without `onToggle`), optionally paired with a remove button in one pill. */
-export function chip({ label, pressed, onToggle, onRemove }) {
+export function chip({ label, pressed, toggleTitle, removeTitle, onToggle, onRemove }) {
   return h('span', { className: 'chip' },
     onToggle ? h('button', {
-      type: 'button', className: 'chip-toggle', 'aria-pressed': String(!!pressed), onClick: () => onToggle(),
+      type: 'button', className: 'chip-toggle', 'aria-pressed': String(!!pressed), ...tooltip(toggleTitle),
+      onClick: () => onToggle(),
     }, label) : h('span', { className: 'chip-label' }, label),
     onRemove ? h('button', {
-      type: 'button', className: 'chip-remove', 'aria-label': `Remove ${label}`, onClick: () => onRemove(),
+      type: 'button', className: 'chip-remove', 'aria-label': `Remove ${label}`, ...tooltip(removeTitle),
+      onClick: () => onRemove(),
     }, '×') : null);
+}
+
+/** Link to the user guide; a new tab, so the popup or page stays where it was. */
+export function helpLink(label = 'Help') {
+  return h('a', {
+    className: 'help-link', href: HELP_URL, target: '_blank', rel: 'noopener noreferrer',
+    title: 'Open the user guide in a new tab',
+  }, label);
+}
+
+/** Status line offering to take back the deletion of the topic called `name`. */
+export function undoRow({ name, onUndo }) {
+  return h('p', { className: 'undo-row', role: 'status' }, `Deleted “${name}”. `,
+    h('button', {
+      type: 'button', className: 'link-button', title: 'Put the topic back with its keywords', onClick: () => onUndo(),
+    }, 'Undo'));
 }
 
 export function card(...children) {

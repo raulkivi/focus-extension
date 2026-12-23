@@ -2,7 +2,7 @@
 // Run with `npm run test:e2e` after `npm run build`. Needs Playwright with a Chromium build.
 import { launch } from './harness.mjs';
 
-const AREAS = ['install', 'feed', 'labels', 'popup', 'options', 'welcome', 'focusBar', 'ai'];
+const AREAS = ['install', 'feed', 'labels', 'popup', 'options', 'welcome', 'focusBar', 'ai', 'human'];
 
 const h = await launch();
 try {

@@ -17,6 +17,7 @@
         <a href="#breaks">Breaks</a>
         <a href="#ai">AI</a>
         <a href="#backup">Backup</a>
+        <a class="help-link" href="https://github.com/raulkivi/focus-extension#how-it-works" target="_blank" rel="noopener noreferrer" title="Open the user guide in a new tab">Help</a>
       </nav>
     </div>
   </header>
@@ -27,6 +28,7 @@
       <p class="opt-muted">A video stays in your feed when its title, channel or description contains a keyword of an active topic. The topic name always counts as a keyword.</p>
       <div class="opt-topics-layout">
         <div class="opt-grid">
+          <div id="topic-undo" class="opt-undo"></div>
           <ul id="topic-list" class="opt-cards"></ul>
           <form id="add-form" class="opt-new" aria-labelledby="new-topic-title">
             <h2 id="new-topic-title">New topic</h2>
@@ -55,6 +57,14 @@
             <span>Whole words, any case, accents ignored: “rust” matches “Rust 2026” but not “trust”.</span>
             <span>End a keyword with * to match its start: “lesson*” matches “lessons”.</span>
             <span>c++, c# and f# work as written.</span>
+            <strong id="order-title" class="opt-order-title">What wins</strong>
+            <ol class="opt-order" aria-labelledby="order-title">
+              <li>Hide Shorts</li>
+              <li>Channels you always hide</li>
+              <li>Channels you always show</li>
+              <li>Your topics (keywords, then the on-device AI if it is on)</li>
+              <li>Human-made only: a matching video that YouTube labels as made with AI is hidden</li>
+            </ol>
           </div>
         </aside>
       </div>
@@ -63,7 +73,7 @@
     <section id="channels" class="opt-section">
       <h2 class="opt-h2">Channels</h2>
       <p class="opt-muted">These come before your topics. Hide Shorts still applies to channels you always show.</p>
-      <div class="opt-two">
+      <div class="opt-two opt-channel-lists">
         <div class="card">
           <h3 id="allow-title">Always show</h3>
           <ul id="channels-allow" class="opt-channels" aria-labelledby="allow-title"></ul>
@@ -123,16 +133,16 @@
         <label class="opt-choice"><input type="checkbox" name="aiFallback" aria-describedby="ai-status">
           <span><strong>Ask the on-device AI</strong><span class="opt-muted">Videos stay hidden until it answers.</span></span></label>
         <p id="ai-status" class="opt-muted" role="status"></p>
-        <button type="button" id="ai-download" hidden>Download the model</button>
+        <button type="button" id="ai-download" title="Chrome downloads the model once; it then runs on this computer" hidden>Download the model</button>
       </div>
     </section>
 
     <section id="backup" class="opt-section">
       <h2 class="opt-h2">Backup</h2>
-      <p class="opt-muted">Topics and channels sync through your Chrome profile when Chrome Sync is on. Nothing else leaves your browser.</p>
+      <p class="opt-muted">Topics and channels sync through your Chrome profile when Chrome Sync is on. They are sent nowhere else.</p>
       <div class="opt-actions">
-        <button type="button" id="export-topics">Export backup (.json)</button>
-        <button type="button" id="import-topics">Import backup</button>
+        <button type="button" id="export-topics" title="Save your topics and channels to a file">Export backup (.json)</button>
+        <button type="button" id="import-topics" title="Add topics and channels from a backup file; existing ones are kept">Import backup</button>
         <input type="file" id="import-file" accept="application/json" hidden>
       </div>
       <p class="error" id="save-error" role="alert"></p>

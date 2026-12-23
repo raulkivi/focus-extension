@@ -38,6 +38,25 @@ export function sampleSurface(root, surface) {
   };
 }
 
+/**
+ * Judge the AI label marker against videos known to carry it. One unlabelled video may just be an edge case, so
+ * "none labelled" only counts as broken from two checked videos on; below that the check proves nothing.
+ * @param {Array<{ id: string, labelled?: boolean, error?: string }>} samples
+ * @returns {{ surface: 'ai-label', status: 'ok' | 'broken' | 'inconclusive', problems: string[], checked: number, labelled: number }}
+ */
+export function assessAiLabel(samples) {
+  const checked = samples.filter((s) => s.error === undefined).length;
+  const labelled = samples.filter((s) => s.labelled === true).length;
+  const result = (status, problems) => ({ surface: 'ai-label', status, problems, checked, labelled });
+  if (labelled > 0) return result('ok', []);
+  if (checked >= 2) {
+    return result('broken', [`None of ${checked} videos known to be labelled shows the AI label marker; YouTube may have reworded it`]);
+  }
+  const problems = samples.filter((s) => s.error !== undefined).map((s) => `${s.id}: ${s.error}`);
+  problems.push('Too few sample videos could be read');
+  return result('inconclusive', problems);
+}
+
 /** Judge a sample. An empty page proves nothing, so it is `inconclusive` rather than `ok`. */
 export function assessSample({ items, withTitle, withChannel, uncovered, pageChannel }) {
   if (items === 0 && uncovered.length === 0) {

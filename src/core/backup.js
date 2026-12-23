@@ -11,7 +11,7 @@ const isPlainObject = (value) => typeof value === 'object' && value !== null && 
  * `channels` was added within version 1: older installs ignore it and still read the topics.
  */
 export function exportBackup(settings) {
-  const topics = settings.topics.map(({ name, keywords, enabled }) => ({ name, keywords, enabled }));
+  const topics = settings.topics.map(({ name, keywords, enabled, humanOnly }) => ({ name, keywords, enabled, humanOnly }));
   const channels = settings.channels.map(({ name, handle, rule }) => ({ name, handle, rule }));
   return JSON.stringify({ app: BACKUP_APP, version: BACKUP_VERSION, topics, channels }, null, 2);
 }
@@ -54,6 +54,7 @@ function importTopics(settings, value) {
       name: candidate.name,
       keywords: candidate.keywords,
       enabled: candidate.enabled,
+      humanOnly: candidate.humanOnly,
     }));
   }
   return { settings: { ...settings, topics: [...existing, ...added] }, added: added.length, skipped };

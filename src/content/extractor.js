@@ -1,5 +1,5 @@
 import { handleFromLink } from './handle.js';
-import { TITLE, CHANNEL, CHANNEL_LINK, DESCRIPTION, SHORTS_LINK } from './selectors.js';
+import { TITLE, CHANNEL, CHANNEL_LINK, DESCRIPTION, SHORTS_LINK, VIDEO_LINK } from './selectors.js';
 
 function firstText(root, selectors) {
   for (const selector of selectors) {
@@ -8,6 +8,20 @@ function firstText(root, selectors) {
     if (text) return text;
   }
   return '';
+}
+
+const VIDEO_ID = /^[\w-]{11}$/;
+
+/** The id of the first watch link, or null when there is none or it is not a well-formed id. */
+function videoIdFromLink(element) {
+  const href = element.querySelector(VIDEO_LINK)?.getAttribute('href');
+  if (!href) return null;
+  try {
+    const id = new URL(href, 'https://www.youtube.com').searchParams.get('v');
+    return id && VIDEO_ID.test(id) ? id : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -24,5 +38,6 @@ export function extractVideo(element) {
     handle: handleFromLink(element.querySelector(CHANNEL_LINK)),
     description: firstText(element, DESCRIPTION),
     isShort: element.querySelector(SHORTS_LINK) !== null,
+    videoId: videoIdFromLink(element),
   };
 }

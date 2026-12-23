@@ -16,21 +16,26 @@ Messages:
 | `set-reveal` | popup to content | `{ revealed: boolean }`, reply `{ ok: true }` |
 | port `classify` | content to background | `{ topics: [{ name, keywords }], video: { title, channel } }`, reply `{ answer: index or null }` or `{ failed }`; one port per question, closing it cancels |
 
-Everything else goes through `chrome.storage.sync` (`update`, `onChanged`).
+Everything else goes through `chrome.storage.sync` (`update`, `onChanged`), except the label cache, which the content
+script keeps in `chrome.storage.local`.
 
 ## Layers
 
 | Layer | Files | Depends on Chrome/DOM? | Tested by |
 |-------|-------|------------------------|-----------|
-| Core domain | `src/core/text.js`, `id.js`, `topics.js`, `channels.js` (channel allow/block entries), `channelRules.js`, `focusPolicy.js` (`FocusPolicy`: channel rules, then topics), `matcher.js`, `topicOps.js`, `badge.js`, `pause.js`, `explain.js`, `packs.js`, `backup.js`, `welcome.js` (welcome-page picks → settings), `videoLabel.js` (decision → label text), and for the AI fallback `aiFallback.js` (cache and queue per tab), `classifyPort.js`, `topicClassifier.js` (sessions), `aiPrompt.js`, `aiModel.js` | No (pure) | unit |
-| Persistence | `src/core/settings.js` (`SettingsStore`; fields `enabled`, `surfaces`, `topics`, `pausedUntil`, `pauseLength`, `focusBar`, `dimHidden`, `videoLabels`, `aiFallback`, and `channels` under its own storage key because of the 8 KB item limit), `chromeStorage.js` (adapter) | Adapter only | unit (in-memory fake) |
-| Content logic | `src/content/page.js`, `selectors.js`, `extractor.js`, `handle.js`, `pageChannel.js` (channel of the video being watched), `hider.js`, `labeler.js` (`AttributeLabeler`), `feedFilter.js`, `session.js` (`FocusSession`), `focusBar.js` (`FocusBar`, shadow root), `debounce.js` | DOM only | unit (jsdom + fixtures) |
+| Core domain | `src/core/text.js`, `id.js`, `topics.js`, `channels.js` (channel allow/block entries), `channelRules.js`, `focusPolicy.js` (`FocusPolicy`: channel rules, then topics), `matcher.js`, `topicOps.js`, `badge.js`, `pause.js`, `explain.js`, `packs.js`, `backup.js`, `welcome.js` (welcome-page picks → settings), `videoLabel.js` (decision → label text), and for the AI fallback `aiFallback.js` (cache and queue per tab), `classifyPort.js`, `topicClassifier.js` (sessions), `aiPrompt.js`, `aiModel.js`, and for human-only topics `aiLabels.js` (`AiLabels`: queue per tab), `labelCache.js` (`LabelCache`: expiry, cap, merge between tabs) | No (pure) | unit |
+| Persistence | `src/core/settings.js` (`SettingsStore`; fields `enabled`, `surfaces`, `topics`, `pausedUntil`, `pauseLength`, `focusBar`, `dimHidden`, `videoLabels`, `aiFallback`, and `channels` under its own storage key because of the 8 KB item limit), `chromeStorage.js` (adapters `chromeSyncStorage`, `chromeLocalStorage`) | Adapter only | unit (in-memory fake) |
+| Content logic | `src/content/page.js`, `selectors.js`, `extractor.js`, `handle.js`, `pageChannel.js` (channel of the video being watched), `hider.js`, `labeler.js` (`AttributeLabeler`), `feedFilter.js`, `session.js` (`FocusSession`), `focusBar.js` (`FocusBar`, shadow root), `debounce.js`, `aiLabelFetch.js` (`createLabelFetcher`; `fetch` is injected) | DOM only | unit (jsdom + fixtures) |
 | UI helpers | `src/ui/errors.js` (`reportingErrors`), `src/ui/components.js` (`switchButton`, `chip`, `card`, `sectionTitle`), `src/popup/model.js` (`popupModel`: popup and focus-bar mode and copy), `src/ui/titleVerdict.js` (Test a video title copy), `src/ui/modelSetup.js` (AI model state and download) | No | unit |
 | Wiring / UI | `src/content/index.js`, `src/background/index.js`, `src/popup/index.js`, `src/options/`, `src/welcome/`, `src/ui/dom.js` | Yes | e2e (`e2e/smoke.mjs` loads the area files in `e2e/`) |
 
 ## Security
 
 - Permissions: `storage` only. No host permissions; the content script runs on `https://www.youtube.com/*`.
+- The content script makes network requests only for human-only topics: `GET /watch?v=<id>` on its own origin,
+  `credentials: 'omit'` and `referrerPolicy: 'no-referrer'`. The id must match `^[\w-]{11}$`. The response text is only searched for the markers, never parsed
+  or run.
+- The label markers contain unescaped quotes, so a title or description inside the page's JSON cannot fake one.
 - No `externally_connectable` or `web_accessible_resources`, so web pages cannot message the extension.
 - Extension pages use an explicit CSP, `script-src 'self'; object-src 'none'` (checked by `tests/manifest.test.js`).
 - Video titles are untrusted input for the AI fallback: they are passed as JSON data, each in its own session clone, and
@@ -51,12 +56,14 @@ Everything else goes through `chrome.storage.sync` (`update`, `onChanged`).
 - **Single responsibility:** extraction (what a video *is*), matching (does it *belong*), hiding (how to
   *remove* it), page detection (where we *are*) and orchestration (`FeedFilter`) are separate modules.
 - **Open/closed:** supporting a new YouTube layout means changing selector data (`selectors.js`), not the
-  filter logic. The AI fallback was added as an injected collaborator of `FocusPolicy`, not inside it.
+  filter logic. The AI fallback and the label check were added as injected collaborators of `FocusPolicy`, not inside it.
 - **Liskov / interface segregation:** `FeedFilter` relies on small interfaces only:
   - policy (used by `FeedFilter`): `{ decide(video) → {keep, reason}, active }`
   - matcher and channel rules (used by `FocusPolicy`): `{ match(video) → {matched}, hasActiveTopics }`,
     `{ ruleFor(video), hasBlocks }`
   - fallback (used by `FocusPolicy` after a keyword miss): `{ topicFor(video) → topic id or null }`
+  - labels (used by `FocusPolicy` after a topic match): `{ isLabelled(video) → true, false or null }`
+  - label cache (used by `AiLabels`): `{ get, set }`
   - hider: `{ hide, show, hiddenElements }`
   - labeler: `{ apply(root, labels) }`, with `labels` a Map of element to text
   - storage: `{ get, set, onChanged }`
@@ -79,6 +86,8 @@ On every (debounced) scan:
    - else, if the surface is on, `FocusPolicy` decides: blocked channel → hide; allowed channel → keep; no active
      topic → keep; no topic match → ask the AI fallback, and hide
      unless it knows a topic (reason `ai`)
+   - a match on a human-only topic, by keyword or AI, is then checked: a video labelled as made with AI → hide (reason
+     `ai-made`); not labelled or not known yet → keep
 5. `scan` returns `{ videos, shelves }`. Shelves are counted once; video items inside a hidden shelf are
    neither hidden separately nor counted. The `hidden-count` badge message carries `videos + shelves`;
    `get-tab-state` replies `{ videos, shelves, revealed }`. `set-reveal` (`{ revealed }`) switches this tab to
@@ -138,11 +147,35 @@ and selectors on each page. A page is `broken` when a title or channel is unread
 when the watch page's own channel is unreadable, or when a video link in the surface (`SURFACE_ROOTS`) is outside every known item. A page without videos is
 `inconclusive`, never `ok`. It is not part of CI, because it depends on an external site.
 
+The same run asks about three videos known to carry YouTube's AI label, through the extension's own `createLabelFetcher`
+(`checkAiLabel` in `scripts/livePages.js`). `ai-label` is `broken` when at least two of them could be read and none
+shows a marker, which means YouTube reworded the label; a removed sample video only makes it `inconclusive`.
+
 ## AI fallback (optional)
 
 `AiFallback.topicFor(video)` answers from memory at once. An unknown video is queued and stays hidden; the answer
 schedules a rescan. The background worker runs Chrome's on-device model, one prompt at a time for all tabs. Any failure
 means "no topic", so the feed behaves as without the AI. Details and limits: [ai-fallback.md](ai-fallback.md).
+
+## Human-only topics
+
+`FocusPolicy` asks `labels.isLabelled(video)` only when the first matching topic is human-only. `explainVideo` passes no
+`labels`, so the title test requests nothing.
+
+1. `AiLabels.isLabelled` answers at once from the `LabelCache`, which `index.js` loads from `aiLabels` in
+   `chrome.storage.local` before the first scan.
+2. An unknown video gives `null`, so it stays, and is queued: two requests at a time, at most 60 waiting.
+3. `fetchLabel(videoId, signal)` (`content/aiLabelFetch.js`) requests the watch page with `Accept-Language: en` and looks
+   for `AI_LABEL_MARKERS` from `selectors.js`.
+4. The answer goes into the cache. `index.js` saves it after a 1 s pause (at most 5 s), merged with what other tabs saved.
+   A "labelled" answer also triggers a rescan, which hides the video.
+5. A failed request counts as "not labelled" until the page reloads. HTTP 429 or 403, or three failures in a row, stop
+   all asking until the feature is turned off and on or the page reloads.
+6. Pause, the master switch or no active human-only topic aborts the running requests and empties the queue. An in-app
+   navigation empties the queue only.
+
+The cache holds at most 3,000 videos; "labelled" lasts 90 days and "not labelled" 7. Decisions and live findings:
+[human-only.md](human-only.md).
 
 ## Matching
 

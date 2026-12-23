@@ -42,6 +42,8 @@ export async function launch() {
   const getChannels = () => worker.evaluate(async () => (await chrome.storage.sync.get('channels')).channels ?? []);
   const setSettings = ({ channels = [], ...partial } = {}) =>
     worker.evaluate((data) => chrome.storage.sync.set(data), { settings: { ...BASE_SETTINGS, ...partial }, channels });
+  const getLocal = (key) => worker.evaluate(async (k) => (await chrome.storage.local.get(k))[k], key);
+  const clearLocal = () => worker.evaluate(() => chrome.storage.local.clear());
   await context.route('https://www.youtube.com/**', (route) => route.fulfill({ contentType: 'text/html', body: FEED_HTML }));
 
   /** Opens the fixture feed and waits until the content script has marked the off-topic items. */
@@ -59,7 +61,7 @@ export async function launch() {
     return page;
   };
   return {
-    context, worker, check, failures, getSettings, getChannels, setSettings, openFeed, openExt,
+    context, worker, check, failures, getSettings, getChannels, setSettings, getLocal, clearLocal, openFeed, openExt,
     installPage: () => seen.find((p) => p.url().endsWith('/welcome.html')) ?? context.waitForEvent('page'),
     close: () => context.close(),
   };

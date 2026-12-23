@@ -1,15 +1,20 @@
 import { SettingsStore } from '../core/settings.js';
 import { chromeSyncStorage } from '../core/chromeStorage.js';
-import { addTopic, removeTopic, toggleTopic, toggleSurface, setKeywords } from '../core/topicOps.js';
+import { addTopic, removeTopic, toggleTopic, toggleHumanOnly, toggleSurface, setKeywords } from '../core/topicOps.js';
 import { parseKeywords } from '../core/topics.js';
 import { addChannel, moveChannel, removeChannel } from '../core/channels.js';
 import { exportBackup, importBackup } from '../core/backup.js';
 import { h } from '../ui/dom.js';
-import { switchButton, chip } from '../ui/components.js';
+import { switchButton, chip, undoRow } from '../ui/components.js';
+import { TopicUndo } from '../ui/topicUndo.js';
 import { reportingErrors } from '../ui/errors.js';
 import { titleVerdict } from '../ui/titleVerdict.js';
 import { ModelSetup } from '../ui/modelSetup.js';
 import { downloadModel, modelState } from '../core/aiModel.js';
+import {
+  topicSwitchTip, deleteTopicTip, removeKeywordTip, humanOnlyTip, moveChannelTip, removeChannelTip, surfaceTip,
+  NAME_CHIP_TIP,
+} from './tips.js';
 
 const store = new SettingsStore(chromeSyncStorage());
 const $ = (id) => document.getElementById(id);
@@ -25,6 +30,8 @@ const SURFACES = [
 const CHECKBOXES = ['focusBar', 'dimHidden', 'videoLabels', 'aiFallback'];
 
 let current = null;
+// Outlives re-renders, so the Undo offer stays for as long as the page is open.
+const undo = new TopicUndo();
 
 const modelSetup = new ModelSetup({
   model: {
@@ -45,11 +52,25 @@ const keyed = (el, key) => { el.dataset.key = key; return el; };
 // Read keywords from the settings being updated, not the render-time snapshot, so concurrent edits are kept.
 const keywordsOf = (settings, id) => settings.topics.find((t) => t.id === id)?.keywords ?? [];
 
+const HUMAN_ONLY_HINT = 'Hides videos that YouTube labels as made with AI. To check, Focus requests each matching '
+  + 'video\'s page from youtube.com.';
+
+function humanOnlyRow(topic) {
+  return h('div', { className: 'topic-human' },
+    h('div', { className: 'opt-row-text' },
+      h('strong', {}, 'Human-made only'),
+      h('span', { className: 'opt-muted' }, HUMAN_ONLY_HINT)),
+    keyed(switchButton({
+      checked: topic.humanOnly, label: `${topic.name} human-made only`, title: humanOnlyTip(topic),
+      onToggle: safely(() => store.update((s) => toggleHumanOnly(s, topic.id))),
+    }), `human-${topic.id}`));
+}
+
 function topicCard(topic) {
-  const nameChip = h('li', { className: 'kw-name' }, topic.name.toLowerCase());
+  const nameChip = h('li', { className: 'kw-name', title: NAME_CHIP_TIP }, topic.name.toLowerCase());
   const keywordChips = topic.keywords.map((k) => h('li', {},
     chip({
-      label: k,
+      label: k, removeTitle: removeKeywordTip(k),
       onRemove: safely(() => store.update((s) => setKeywords(s, topic.id, keywordsOf(s, topic.id).filter((x) => x !== k)))),
     })));
   const input = keyed(h('input', {
@@ -63,16 +84,21 @@ function topicCard(topic) {
         h('h3', {}, topic.name),
         h('span', { className: 'opt-muted' }, `${topic.enabled ? 'Active' : 'Paused'} · ${topic.keywords.length + 1} keywords`)),
       keyed(switchButton({
-        checked: topic.enabled, label: `${topic.name} active`,
+        checked: topic.enabled, label: `${topic.name} active`, title: topicSwitchTip(topic),
         onToggle: safely(() => store.update((s) => toggleTopic(s, topic.id))),
       }), `sw-${topic.id}`),
       keyed(h('button', {
         type: 'button', className: 'icon-btn danger', 'aria-label': `Delete topic ${topic.name}`,
-        onClick: safely(() => store.update((s) => removeTopic(s, topic.id))),
+        title: deleteTopicTip(topic.name),
+        onClick: safely(() => store.update((s) => {
+          undo.remember(s, topic.id);
+          return removeTopic(s, topic.id);
+        })),
       }, 'Delete'), `del-${topic.id}`)),
     h('ul', { className: 'kw-list', 'aria-label': `${topic.name} keywords` }, nameChip, ...keywordChips),
     h('form', { className: 'kw-form', onSubmit: (e) => { e.preventDefault(); if (input.value.trim()) add(); } },
-      input, h('button', { type: 'submit', className: 'accent-soft' }, 'Add')));
+      input, h('button', { type: 'submit', className: 'accent-soft' }, 'Add')),
+    humanOnlyRow(topic));
 }
 
 const MOVE_LABELS = { allow: 'Show instead', block: 'Hide instead' };
@@ -84,10 +110,12 @@ function channelRow(channel) {
       h('strong', {}, channel.name), channel.handle ? h('span', { className: 'opt-muted' }, channel.handle) : null),
     keyed(h('button', {
       type: 'button', className: 'icon-btn', 'aria-label': `${MOVE_LABELS[other]}: ${channel.name}`,
+      title: moveChannelTip(channel.name, other),
       onClick: safely(() => store.update((s) => moveChannel(s, channel.id, other))),
     }, MOVE_LABELS[other]), `ch-move-${channel.id}`),
     keyed(h('button', {
       type: 'button', className: 'icon-btn danger', 'aria-label': `Remove ${channel.name}`,
+      title: removeChannelTip(channel.name),
       onClick: safely(() => store.update((s) => removeChannel(s, channel.id))),
     }, 'Remove'), `ch-del-${channel.id}`));
 }
@@ -97,6 +125,18 @@ function renderChannels(channels) {
     const rows = channels.filter((c) => c.rule === rule).map(channelRow);
     $(`channels-${rule}`).replaceChildren(...(rows.length ? rows : [h('li', { className: 'empty' }, 'No channels yet.')]));
   }
+}
+
+function renderUndo(settings) {
+  const deleted = undo.pending(settings);
+  if (!deleted) return $('topic-undo').replaceChildren();
+  const row = undoRow({ name: deleted.topic.name, onUndo: safely(async () => {
+    await store.update((s) => undo.restore(s));
+    undo.clear(); // only after the write: a failed Undo can be tried again
+  }) });
+  // Keyed, so that a re-render caused elsewhere does not take the focus off Undo.
+  keyed(row.querySelector('button'), 'undo');
+  $('topic-undo').replaceChildren(row);
 }
 
 /** Snapshot of what the user is typing and where, so a re-render can put it back. */
@@ -138,11 +178,12 @@ function render(settings) {
   $('topic-list').replaceChildren(
     ...(settings.topics.length ? settings.topics.map(topicCard) : [h('li', { className: 'empty' }, 'No topics yet. Add one below.')]),
   );
+  renderUndo(settings);
   renderChannels(settings.channels);
   $('surfaces').replaceChildren(...SURFACES.map(([name, label, detail]) => h('div', { className: 'opt-row' },
     h('div', { className: 'opt-row-text' }, h('strong', {}, label), h('span', { className: 'opt-muted' }, detail)),
     keyed(switchButton({
-      checked: settings.surfaces[name], label,
+      checked: settings.surfaces[name], label, title: surfaceTip(name, label, settings.surfaces[name]),
       onToggle: safely(() => store.update((s) => toggleSurface(s, name))),
     }), `surface-${name}`))));
   for (const radio of document.querySelectorAll('input[name=pauseLength]')) radio.checked = radio.value === settings.pauseLength;

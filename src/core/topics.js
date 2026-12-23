@@ -1,8 +1,9 @@
 import { defaultId } from './id.js';
 
 /**
- * Topic model: { id, name, keywords: string[], enabled: boolean }.
+ * Topic model: { id, name, keywords: string[], enabled: boolean, humanOnly: boolean }.
  * The topic name is always used as a keyword too (see KeywordMatcher).
+ * A humanOnly topic keeps no video that YouTube labels as made with AI (see docs/human-only.md).
  */
 
 /** Split a comma/newline separated string (or array) into unique lowercase keywords. */
@@ -16,10 +17,11 @@ export function parseKeywords(input) {
   return [...seen];
 }
 
-export function createTopic({ name, keywords = [], enabled = true }, makeId = defaultId) {
+export function createTopic({ name, keywords = [], enabled = true, humanOnly = false }, makeId = defaultId) {
   const cleanName = String(name ?? '').trim();
   if (!cleanName) throw new Error('A topic needs a name');
-  return { id: makeId(), name: cleanName, keywords: parseKeywords(keywords), enabled: enabled !== false };
+  // Only the literal boolean true counts; strings like 'true' or 1 are junk.
+  return { id: makeId(), name: cleanName, keywords: parseKeywords(keywords), enabled: enabled !== false, humanOnly: humanOnly === true };
 }
 
 /** Defensive parse of stored topics: drop junk, fill defaults, never throw. */
@@ -32,5 +34,6 @@ export function sanitizeTopics(value) {
       name: t.name.trim(),
       keywords: Array.isArray(t.keywords) ? parseKeywords(t.keywords) : [],
       enabled: t.enabled !== false,
+      humanOnly: t.humanOnly === true,
     }));
 }

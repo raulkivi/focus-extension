@@ -11,7 +11,7 @@ function el(html) {
 describe('extractVideo', () => {
   it('reads a home-feed rich item', () => {
     expect(extractVideo(el(yt.richItem('Learn Rust', 'Rusty')))).toEqual({
-      title: 'Learn Rust', channel: 'Rusty', handle: null, description: '', isShort: false,
+      title: 'Learn Rust', channel: 'Rusty', handle: null, description: '', isShort: false, videoId: null,
     });
   });
 
@@ -48,6 +48,36 @@ describe('extractVideo', () => {
 
   it('flags Shorts by their link', () => {
     expect(extractVideo(el(yt.richItem('Short one', 'X', '/shorts/123'))).isShort).toBe(true);
+  });
+
+  describe('videoId', () => {
+    const itemWithHref = (href) => el(yt.richItem('Some title', 'Channel', href));
+
+    it('reads the id from a relative watch link', () => {
+      expect(extractVideo(itemWithHref('/watch?v=kEH068xLGMU')).videoId).toBe('kEH068xLGMU');
+    });
+
+    it('reads the id from an absolute watch link', () => {
+      expect(extractVideo(itemWithHref('https://www.youtube.com/watch?v=kEH068xLGMU')).videoId).toBe('kEH068xLGMU');
+    });
+
+    it('ignores the other parameters of the link', () => {
+      expect(extractVideo(itemWithHref('/watch?v=kEH068xLGMU&t=10s&list=PL1')).videoId).toBe('kEH068xLGMU');
+    });
+
+    it('is null without a watch link', () => {
+      expect(extractVideo(el(yt.richItem('Some title', 'Channel', '/shorts/kEH068xLGMU'))).videoId).toBe(null);
+    });
+
+    it.each([
+      ['a 10-character id', '/watch?v=kEH068xLGM'],
+      ['a 12-character id', '/watch?v=kEH068xLGMUX'],
+      ['an id with a percent sign', '/watch?v=kEH068%25LGMU'],
+      ['an id with a space', '/watch?v=kEH068%20LGMU'],
+      ['a malformed href', 'http://['],
+    ])('is null for %s', (_name, href) => {
+      expect(extractVideo(itemWithHref(href)).videoId).toBe(null);
+    });
   });
 
   it('returns null while the item has not rendered its title yet', () => {

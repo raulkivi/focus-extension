@@ -64,3 +64,12 @@ export const SURFACE_ROOTS = {
   watch: 'ytd-watch-next-secondary-results-renderer',
 };
 export const VIDEO_LINK = 'a[href*="/watch?v="]';
+
+/**
+ * A watch page requested with `Accept-Language: WATCH_PAGE_LANGUAGE` contains one of these when YouTube labels the
+ * video as made with AI (checked live, 2026-12-23). The label text is localised, hence the fixed request language.
+ * The quotes are unescaped, so a title or description cannot fake a marker: inside the page's JSON their quotes
+ * are escaped.
+ */
+export const AI_LABEL_MARKERS = ['"label":"AI: Content was made with AI"', '"content":"Made with AI"'];
+export const WATCH_PAGE_LANGUAGE = 'en';

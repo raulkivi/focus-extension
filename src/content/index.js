@@ -1,8 +1,11 @@
 // Content-script entry point: wires the Chrome APIs to the FocusSession.
 import { SettingsStore } from '../core/settings.js';
-import { chromeSyncStorage } from '../core/chromeStorage.js';
+import { chromeLocalStorage, chromeSyncStorage } from '../core/chromeStorage.js';
 import { createFocusPolicy } from '../core/focusPolicy.js';
 import { AiFallback } from '../core/aiFallback.js';
+import { AiLabels } from '../core/aiLabels.js';
+import { LabelCache } from '../core/labelCache.js';
+import { createLabelFetcher } from './aiLabelFetch.js';
 import { CLASSIFY_PORT, classifyOverPort } from '../core/classifyPort.js';
 import { FeedFilter } from './feedFilter.js';
 import { AttributeHider } from './hider.js';
@@ -21,6 +24,22 @@ const ai = new AiFallback({
   classify: classifyOverPort(() => chrome.runtime.connect({ name: CLASSIFY_PORT })),
   onAnswer: () => schedule(),
 });
+// YouTube's "made with AI" labels, asked only for matches of a human-made only topic and remembered across reloads.
+const labelCache = new LabelCache({ storage: chromeLocalStorage(), now: Date.now });
+// Answers come in bursts; one write covers several of them.
+const saveLabels = debounce(() => labelCache.save(), 1000, { maxWait: 5000 });
+const labels = new AiLabels({
+  // Wrapped, because `fetch` throws when called as another object's method.
+  fetchLabel: createLabelFetcher({ fetch: (...args) => fetch(...args) }),
+  cache: {
+    get: (id) => labelCache.get(id),
+    set: (id, labelled) => {
+      labelCache.set(id, labelled);
+      saveLabels();
+    },
+  },
+  onAnswer: () => schedule(),
+});
 const filter = new FeedFilter({
   root: document,
   hider,
@@ -28,7 +47,8 @@ const filter = new FeedFilter({
   // Called on every apply, with `enabled` already false during a pause.
   createPolicy: (settings) => {
     ai.configure(settings);
-    return createFocusPolicy(settings, ai);
+    labels.configure(settings);
+    return createFocusPolicy(settings, ai, labels);
   },
 });
 
@@ -91,6 +111,8 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
 });
 
 (async () => {
+  // Before the settings, so no settings change can slip in between loading them and subscribing.
+  await labelCache.load();
   latestSettings = await store.load();
   run();
   store.subscribe((settings) => {
@@ -101,6 +123,7 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
   // YouTube is a single-page app; this fires after each in-app navigation.
   document.addEventListener('yt-navigate-finish', () => {
     ai.dropWaiting();
+    labels.dropWaiting();
     schedule();
   });
 })();

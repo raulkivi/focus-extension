@@ -28,8 +28,8 @@ describe('applyPacks', () => {
   it('adds named packs as enabled topics with their keywords', () => {
     const next = applyPacks(empty(), ['Chess', 'Guitar'], ids());
     expect(next.topics).toEqual([
-      { id: 'id1', name: 'Chess', keywords: ['openings', 'endgame', 'gambit*'], enabled: true },
-      { id: 'id2', name: 'Guitar', keywords: ['chords', 'fingerstyle', 'riff*'], enabled: true },
+      { id: 'id1', name: 'Chess', keywords: ['openings', 'endgame', 'gambit*'], enabled: true, humanOnly: false },
+      { id: 'id2', name: 'Guitar', keywords: ['chords', 'fingerstyle', 'riff*'], enabled: true, humanOnly: false },
     ]);
   });
 

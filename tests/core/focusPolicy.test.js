@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { FocusPolicy, createFocusPolicy } from '../../src/core/focusPolicy.js';
 
 const policy = ({ rule = null, hasBlocks = false, matched = false, hasActiveTopics = true } = {}) => new FocusPolicy({
@@ -63,5 +63,62 @@ describe('createFocusPolicy', () => {
     });
     expect(p.decide({ title: 'Rust', channel: 'Rusty' })).toEqual({ keep: false, reason: 'blocked' });
     expect(p.decide({ title: 'Rust', channel: 'Jon' }).keep).toBe(true);
+  });
+});
+
+describe('FocusPolicy with AI labels', () => {
+  const rust = { id: 'r', name: 'Rust', keywords: [], enabled: true, humanOnly: true };
+  const settings = (topics = [rust], channels = []) => ({ topics, channels });
+  const labelsGiving = (answer) => ({ isLabelled: vi.fn(() => answer) });
+  const video = { title: 'Rust tips', channel: 'Jon', videoId: 'abc' };
+
+  it('hides a labelled video of a human-only topic', () => {
+    const labels = labelsGiving(true);
+    const p = createFocusPolicy(settings(), undefined, labels);
+    expect(p.decide(video)).toEqual({ keep: false, reason: 'ai-made', topicId: 'r' });
+    expect(labels.isLabelled).toHaveBeenCalledTimes(1);
+    expect(labels.isLabelled.mock.calls[0][0]).toBe(video);
+  });
+
+  it.each([false, null])('keeps the video when the label answer is %s', (answer) => {
+    const labels = labelsGiving(answer);
+    expect(createFocusPolicy(settings(), undefined, labels).decide(video))
+      .toEqual({ keep: true, reason: 'topic', topicId: 'r', keyword: 'rust' });
+    expect(labels.isLabelled).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['a topic that is not human-only', settings([{ ...rust, humanOnly: false }]), 'topic'],
+    ['a blocked channel', settings([rust], [{ id: 'a', name: 'Jon', handle: null, rule: 'block' }]), 'blocked'],
+    ['an allowed channel', settings([rust], [{ id: 'a', name: 'Jon', handle: null, rule: 'allow' }]), 'allowed'],
+    ['no active topic', settings([{ ...rust, enabled: false }]), 'no-topics'],
+    ['no match', settings([{ ...rust, name: 'Chess' }]), 'no-match'],
+  ])('asks no label for %s', (_name, value, reason) => {
+    const labels = labelsGiving(true);
+    expect(createFocusPolicy(value, undefined, labels).decide(video).reason).toBe(reason);
+    expect(labels.isLabelled).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [true, { keep: false, reason: 'ai-made', topicId: 'r' }],
+    [false, { keep: true, reason: 'ai', topicId: 'r' }],
+    [null, { keep: true, reason: 'ai', topicId: 'r' }],
+  ])('checks a video the fallback assigns to a human-only topic, label %s', (answer, expected) => {
+    const labels = labelsGiving(answer);
+    const p = createFocusPolicy(settings(), { topicFor: () => 'r' }, labels);
+    const other = { title: 'Ferris', videoId: 'abc' };
+    expect(p.decide(other)).toEqual(expected);
+    expect(labels.isLabelled).toHaveBeenCalledTimes(1);
+    expect(labels.isLabelled.mock.calls[0][0]).toBe(other);
+  });
+
+  it('judges by the first matching topic only', () => {
+    const tips = { id: 't', name: 'Tips', keywords: [], enabled: true, humanOnly: false };
+    expect(createFocusPolicy(settings([rust, tips]), undefined, labelsGiving(true)).decide(video))
+      .toEqual({ keep: false, reason: 'ai-made', topicId: 'r' });
+  });
+
+  it('keeps a human-only topic as before without labels', () => {
+    expect(createFocusPolicy(settings()).decide(video)).toEqual({ keep: true, reason: 'topic', topicId: 'r', keyword: 'rust' });
   });
 });

@@ -4,6 +4,7 @@ import { TOPIC_PACKS } from '../core/packs.js';
 import { WELCOME_SURFACES, addCustomPick, applyWelcome } from '../core/welcome.js';
 import { h } from '../ui/dom.js';
 import { reportingErrors } from '../ui/errors.js';
+import { pickTip, skipTip } from './tips.js';
 
 const store = new SettingsStore(chromeSyncStorage());
 const $ = (id) => document.getElementById(id);
@@ -24,7 +25,8 @@ function render() {
   // Rebuilding the cards drops focus; put it back so keyboard users can keep toggling.
   const focused = document.activeElement?.dataset?.pack;
   $('packs').replaceChildren(...names.map((name) => h('button', {
-    type: 'button', className: 'pack-card', 'aria-pressed': String(state.picked.includes(name)), onClick: () => toggle(name),
+    type: 'button', className: 'pack-card', 'aria-pressed': String(state.picked.includes(name)),
+    title: pickTip(name, state.picked.includes(name)), onClick: () => toggle(name),
   }, h('strong', {}, name), h('span', { className: 'pack-keywords' }, keywordsOf(name)))));
   [...$('packs').children].forEach((card, i) => { card.dataset.pack = names[i]; });
   if (focused) [...$('packs').children].find((card) => card.dataset.pack === focused)?.focus();
@@ -49,5 +51,7 @@ $('start').addEventListener('click', safely(async () => {
 }));
 
 $('skip').addEventListener('click', () => window.close());
+// The markup's tooltip holds for a fresh install; settings synced or set earlier can change it.
+safely(async () => { $('skip').title = skipTip(await store.load()); })();
 
 render();

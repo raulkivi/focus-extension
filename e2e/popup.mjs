@@ -1,6 +1,7 @@
 // Popup: topic list, pause/resume, reveal, first-run card.
 import { visible, RUST } from './harness.mjs';
 import * as yt from '../tests/fixtures/youtube.js';
+import { HELP_URL } from '../src/ui/help.js';
 
 const DIM = () => document.documentElement.getAttribute('data-youtube-focus-mode') === 'dim';
 
@@ -13,6 +14,9 @@ export async function run(h) {
   await popup.waitForSelector('text=Focus is');
   const body = await popup.textContent('body');
   h.check('popup lists active topics', body.includes('Rust') && body.includes('Chess'));
+  // Opened as a tab itself, the popup has no YouTube tab to count.
+  h.check('popup without a YouTube tab shows no count', (await popup.locator('.big-count').count()) === 0
+    && (await popup.textContent('.count-label')) === 'Open YouTube to start filtering');
 
   // UX-7b: pause and resume
   h.check('hiding is on before pause', (await rich()) === 1);
@@ -45,6 +49,29 @@ export async function run(h) {
   h.check('hide again hides them', (await rich()) === 1);
   h.check('CH-9 no channel buttons away from a video', (await popup.locator('.this-channel').count()) === 0);
 
+  // UH-2: help link and tooltips
+  const help = popup.locator('.popup-footer a.help-link');
+  h.check('the help link opens the guide in a new tab', (await help.getAttribute('href')) === HELP_URL
+    && (await help.getAttribute('target')) === '_blank' && (await help.getAttribute('rel')).includes('noopener'));
+  const titled = async (selector) => {
+    const titles = await popup.locator(selector).evaluateAll((els) => els.map((e) => e.title));
+    return titles.length > 0 && titles.every((t) => t !== '' && t !== 'undefined');
+  };
+  for (const selector of ['.switch', 'button.reveal', 'button.pause', '.chip-toggle', '.chip-remove', '.surface']) {
+    h.check(`${selector} has a tooltip`, await titled(selector));
+  }
+
+  // UH-2: undo after deleting a topic; the popup's own writes above have normalised the stored topics.
+  const before = (await h.getSettings()).topics;
+  await popup.click('button[aria-label="Remove Rust"]');
+  await popup.waitForSelector('.undo-row >> text=Deleted “Rust”');
+  h.check('deleting a topic offers Undo', (await h.getSettings()).topics.length === before.length - 1);
+  await popup.click('.undo-row button');
+  await popup.waitForSelector('.undo-row', { state: 'detached' });
+  await popup.waitForSelector('button[aria-label="Remove Rust"]');
+  h.check('Undo restores the topic with its keywords at its place',
+    JSON.stringify((await h.getSettings()).topics) === JSON.stringify(before));
+
   // CH-9: list the channel of the video being watched
   await feed.route('**/watch**', (route) => route.fulfill({ contentType: 'text/html', body: `<html><body>${yt.watchPage(
     yt.lockupItemCamel('Rust one', 'Fireship') + yt.lockupItemCamel('Rust two', 'Other'), { name: 'Fireship', href: '/@Fireship' })}</body></html>` }));
@@ -68,6 +95,16 @@ export async function run(h) {
   await feed.close();
 
   // UX-8: first run, no topics yet
+  // UH-2: deleting the last topic lands on the first-run card, which must still offer the way back.
+  await h.setSettings({ topics: [RUST] });
+  const last = await h.openExt('popup');
+  await last.click('button[aria-label="Remove Rust"]');
+  await last.waitForSelector('#first-run');
+  await last.click('.undo-row button');
+  await last.waitForSelector('#first-run', { state: 'detached' });
+  h.check('Undo works from the first-run card', (await h.getSettings()).topics.map((t) => t.name).join() === 'Rust');
+  await last.close();
+
   await h.setSettings({ topics: [] });
   const firstRun = await h.openExt('popup');
   await firstRun.waitForSelector('text=What do you come to YouTube for?');

@@ -13,7 +13,7 @@ class MemoryStorage {
 }
 
 const jon = { id: 'j', name: 'Jon', handle: '@jonhoo', rule: 'allow' };
-const rust = { id: 'r', name: 'Rust', keywords: [], enabled: true };
+const rust = { id: 'r', name: 'Rust', keywords: [], enabled: true, humanOnly: false };
 
 describe('SettingsStore: channels', () => {
   let storage;

@@ -14,6 +14,13 @@ describe('titleVerdict', () => {
       state: 'kept', title: 'Stays in your feed', detail: 'Matches Rust through the keyword “cargo”.',
     });
   });
+  it('warns that a human-only topic may still hide the video', () => {
+    const human = { ...settings, topics: [{ ...settings.topics[0], humanOnly: true }] };
+    expect(titleVerdict(human, { title: 'Cargo tips' })).toEqual({
+      state: 'kept', title: 'Stays in your feed',
+      detail: 'Matches Rust through the keyword “cargo”. Hidden if YouTube labels the video as made with AI.',
+    });
+  });
   it('explains a hidden title', () => {
     expect(titleVerdict(settings, { title: 'Cat fails' })).toEqual({
       state: 'hidden', title: 'Hidden', detail: 'No active topic matches. Add a keyword if this should stay.',

@@ -36,6 +36,7 @@ Pick ready-made packs such as Chess, Cooking or Guitar, or add your own topic wi
 What you can do
 • Filter the home feed, search results and the suggestions beside a video, each with its own switch
 • Hide Shorts
+• Mark a topic Human-made only to hide its videos that the site labels as made with AI (off by default)
 • Always show or always hide a channel, whatever its titles say
 • See how many items were hidden, and bring them back dimmed with one click
 • Pause for 15 minutes, 1 hour or until tomorrow morning; filtering resumes by itself
@@ -46,11 +47,14 @@ What you can do
 How matching works
 Matching uses whole words and ignores upper and lower case and accents. It compares words, so a video that uses other words for a subject is hidden until you add those words. Ads are not filtered. The mobile site is not supported.
 
+Human-made only topics
+The extension hides only videos that carry the site's AI label. An AI video without the label stays. To read the label, it requests the video's watch page, so a video can show briefly before it is hidden.
+
 Optional AI (experimental)
 Chrome's built-in AI can check videos that match no keyword and keep the ones that fit a topic. It is off by default, runs on your computer and can be wrong. It needs a computer that supports it and a model of several GB, which Chrome downloads only after you click the button.
 
 Privacy
-The extension reads video titles, channel names and description snippets on the page to filter them, inside your browser. It makes no network requests of its own. Your setup is saved in Chrome's sync storage, so it follows your Chrome profile if Chrome Sync is on.
+The extension reads video titles, channel names and description snippets on the page to filter them, inside your browser. While no topic is Human-made only, it makes no network requests of its own. With that switch on, it requests video pages from youtube.com, without cookies or a referrer, for videos that match such a topic, and stores their ids with the answer on your device. Your setup is saved in Chrome's sync storage, so it follows your Chrome profile if Chrome Sync is on.
 
 YouTube is a trademark of Google LLC. This extension is not made or endorsed by Google or YouTube.
 ```
@@ -92,13 +96,13 @@ All show the extension on a mock feed. `npm run store-assets` renders them again
 ### Single purpose
 
 ```text
-Hide videos on www.youtube.com that do not match the topics and channels the user has chosen.
+Hide videos on www.youtube.com that do not match the topics and channels the user has chosen, including, for topics the user marks Human-made only, videos that YouTube labels as made with AI.
 ```
 
 ### Justification: `storage`
 
 ```text
-Saves the user's topics, keywords, channel lists and filter settings with chrome.storage.sync, so they are kept between sessions and follow the user's Chrome profile. Nothing else is stored.
+Saves the user's topics, keywords, channel lists and filter settings with chrome.storage.sync, so they are kept between sessions and follow the user's Chrome profile. For topics marked Human-made only, chrome.storage.local keeps up to 3,000 checked video ids, each with a labelled flag and the day of the check; this is not synced. Nothing else is stored.
 ```
 
 ### Justification: `https://www.youtube.com/*`
@@ -106,7 +110,7 @@ Saves the user's topics, keywords, channel lists and filter settings with chrome
 This is the content script's match pattern. The dashboard may ask for it as a host permission.
 
 ```text
-The content script reads the title, channel, description snippet and link of each listed video on the page and hides the ones that do not match the user's topics or channel lists. It also shows a small bar with the number of hidden items and, if the user turns it on, a label on each video with the reason it stays or goes. This is the extension's only purpose and it works only on this site. The match covers the whole site because YouTube moves between the home page, search results and videos without loading a new page.
+The content script reads the title, channel, description snippet and link of each listed video on the page and hides the ones that do not match the user's topics or channel lists. It also shows a small bar with the number of hidden items and, if the user turns it on, a label on each video with the reason it stays or goes. For a topic the user marks Human-made only, it also requests the watch page of each matching video from the same origin, without cookies, to read YouTube's AI label. This is the extension's only purpose and it works only on this site. The match covers the whole site because YouTube moves between the home page, search results and videos without loading a new page.
 ```
 
 ### Remote code
@@ -114,7 +118,7 @@ The content script reads the title, channel, description snippet and link of eac
 Choose the answer that says you are **not** using remote code. If a reason is asked for:
 
 ```text
-All JavaScript is bundled in the package. The extension loads no scripts from the network and does not use eval. The extension pages' content security policy allows scripts only from the package. The optional AI feature uses the model built into Chrome; its answer is only a topic number and is never run as code.
+All JavaScript is bundled in the package. The extension loads no scripts from the network and does not use eval. The extension pages' content security policy allows scripts only from the package. For Human-made only topics, the content script requests watch pages from youtube.com and only searches their text for the AI label; nothing from them is run. The optional AI feature uses the model built into Chrome; its answer is only a topic number and is never run as code.
 ```
 
 ### Data use
@@ -123,8 +127,8 @@ Suggested answers. The owner signs these declarations, so check them against the
 
 | Data type | Answer | Why |
 |---|---|---|
-| Website content | **Yes** | Titles, channel names and description snippets are read to filter them. If the user turns on the AI, titles and channel names also go to Chrome's on-device model. A channel's name and handle are saved when the user lists it from the popup, and Chrome Sync may copy them. |
-| Web history | No | Only the current page's path is looked at, to tell page types apart. It is not stored or sent. |
+| Website content | **Yes** | Titles, channel names, description snippets and video ids are read to filter them. For Human-made only topics, the watch page of a matching video is requested and read, and the video id is stored with the answer on the device. If the user turns on the AI, titles and channel names also go to Chrome's on-device model. A channel's name and handle are saved when the user lists it from the popup, and Chrome Sync may copy them. |
+| Web history | No | The current page's path is looked at, to tell page types apart, and is not stored. The stored video ids are of listed videos checked for a Human-made only topic, not of pages the user visited. A check request is sent without a referrer, so it does not carry the current page's address. |
 | All other types | No | The code does not read or store them. |
 
 - Google's FAQ says handling must be disclosed even when data stays on the device, so "Yes" for website content is the

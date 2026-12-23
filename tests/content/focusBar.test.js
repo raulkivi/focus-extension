@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { FocusBar } from '../../src/content/focusBar.js';
+import { pauseButtonLabel } from '../../src/core/pause.js';
 
 const on = {
   mode: 'on', title: 'Focus is on', count: 12, countLabel: 'items hidden: 12 videos',
@@ -87,6 +88,34 @@ describe('FocusBar', () => {
     expect(c.host()).toBeNull();
     c.bar.render(on);
     expect(c.shown()).toBe(true);
+  });
+
+  it('gives each on-mode button its tooltip', () => {
+    c.bar.render(on);
+    expect(c.button('Show them').getAttribute('title')).toBe('Show the hidden videos dimmed on this tab');
+    expect(c.button(pauseButtonLabel('15m')).getAttribute('title'))
+      .toBe('Turn focus off for a while. It comes back by itself; set the length in the settings');
+    expect(c.root().querySelector('button[aria-label="Hide focus bar for this page"]').getAttribute('title'))
+      .toBe('Hide this bar until the page reloads');
+  });
+
+  it('the reveal button tooltip switches with revealed', () => {
+    c.bar.render(on);
+    expect(c.button('Show them').getAttribute('title')).toBe('Show the hidden videos dimmed on this tab');
+    c.bar.render({ ...on, revealed: true });
+    expect(c.button('Hide them').getAttribute('title')).toBe('Hide them again');
+  });
+
+  it('gives the resume button its tooltip when paused', () => {
+    c.bar.render(paused);
+    expect(c.button('Resume focus').getAttribute('title')).toBe('Turn focus back on now');
+  });
+
+  it('keeps the dismiss aria-label and its tooltip', () => {
+    c.bar.render(on);
+    const dismiss = c.root().querySelector('button[aria-label="Hide focus bar for this page"]');
+    expect(dismiss.getAttribute('aria-label')).toBe('Hide focus bar for this page');
+    expect(dismiss.getAttribute('title')).toBe('Hide this bar until the page reloads');
   });
 
   it('makes no DOM changes when rendering the same view again', () => {

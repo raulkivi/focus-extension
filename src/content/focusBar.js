@@ -1,6 +1,17 @@
 // Floating pill at the bottom left, in a shadow root so YouTube's CSS can't reach it.
 import { pauseButtonLabel } from '../core/pause.js';
 
+// Tooltips live in one place so the copy can be reviewed together. The dismiss tip
+// says "reloads" because the bar stays hidden until the content script restarts;
+// YouTube's in-app navigation does not bring it back.
+const TIPS = Object.freeze({
+  show: 'Show the hidden videos dimmed on this tab',
+  hide: 'Hide them again',
+  pause: 'Turn focus off for a while. It comes back by itself; set the length in the settings',
+  resume: 'Turn focus back on now',
+  dismiss: 'Hide this bar until the page reloads',
+});
+
 const CSS = `
 .bar {
   --accent: #3F3CBB; --accent-soft: #ECEBFA; --accent-ink: #2E2B9E;
@@ -94,16 +105,20 @@ export class FocusBar {
     const text = el(this.doc, 'span', { class: 'text' });
     if (paused) {
       text.append(el(this.doc, 'strong', {}, 'Focus paused.'), ` Every video is visible. ${view.resumeLabel}.`);
-      bar.append(text, this.#button('Resume focus', {}, () => this.cb.onResume()));
+      bar.append(text, this.#button('Resume focus', { title: TIPS.resume }, () => this.cb.onResume()));
     } else {
       text.append(el(this.doc, 'strong', {}, `${view.title}.`), ` ${view.count} ${view.countLabel}.`);
       bar.append(
         text,
-        this.#button(view.revealed ? 'Hide them' : 'Show them', { 'aria-pressed': String(view.revealed) }, () => this.cb.onReveal(!view.revealed)),
-        this.#button(pauseButtonLabel(view.pauseLength), {}, () => this.cb.onPause()),
+        this.#button(
+          view.revealed ? 'Hide them' : 'Show them',
+          { 'aria-pressed': String(view.revealed), title: view.revealed ? TIPS.hide : TIPS.show },
+          () => this.cb.onReveal(!view.revealed),
+        ),
+        this.#button(pauseButtonLabel(view.pauseLength), { title: TIPS.pause }, () => this.cb.onPause()),
       );
     }
-    bar.append(this.#button('×', { class: 'dismiss', 'aria-label': 'Hide focus bar for this page' }, () => {
+    bar.append(this.#button('×', { class: 'dismiss', 'aria-label': 'Hide focus bar for this page', title: TIPS.dismiss }, () => {
       this.dismissed = true;
       this.host.hidden = true;
       this.cb.onDismiss();

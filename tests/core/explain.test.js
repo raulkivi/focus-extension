@@ -8,11 +8,22 @@ const explainTitle = (topics, title) => explainVideo({ topics, channels: [] }, {
 
 describe('explainVideo', () => {
   it('names the topic and the first matching keyword, name first', () => {
-    expect(explainTitle([rust], 'Async Rust with Tokio')).toEqual({ keep: true, reason: 'topic', topicName: 'Rust', keyword: 'rust' });
+    expect(explainTitle([rust], 'Async Rust with Tokio')).toEqual({ keep: true, reason: 'topic', topicName: 'Rust', keyword: 'rust', humanOnly: false });
   });
 
   it('reports a keyword match', () => {
-    expect(explainTitle([rust, chess], 'Endgame tricks')).toEqual({ keep: true, reason: 'topic', topicName: 'Chess', keyword: 'endgame' });
+    expect(explainTitle([rust, chess], 'Endgame tricks')).toEqual({ keep: true, reason: 'topic', topicName: 'Chess', keyword: 'endgame', humanOnly: false });
+  });
+
+  it('says when the matched topic is human-only', () => {
+    expect(explainTitle([rust, { ...chess, humanOnly: true }], 'Endgame tricks')).toMatchObject({ reason: 'topic', humanOnly: true });
+  });
+
+  it('says nothing about human-only without a topic match', () => {
+    const human = { ...rust, humanOnly: true };
+    const channels = [{ id: 'a', name: 'Jon', handle: null, rule: 'allow' }];
+    expect(explainTitle([human], 'Cats')).not.toHaveProperty('humanOnly');
+    expect(explainVideo({ topics: [human], channels }, { title: 'Rust', channel: 'Jon' })).not.toHaveProperty('humanOnly');
   });
 
   it('reports a miss', () => {
@@ -29,7 +40,7 @@ describe('explainVideo', () => {
 
   it('strips the wildcard from prefix keywords', () => {
     const t = { id: 'l', name: 'Lessons', keywords: ['tutorial*'], enabled: true };
-    expect(explainTitle([t], 'Tutorials for beginners')).toEqual({ keep: true, reason: 'topic', topicName: 'Lessons', keyword: 'tutorial' });
+    expect(explainTitle([t], 'Tutorials for beginners')).toEqual({ keep: true, reason: 'topic', topicName: 'Lessons', keyword: 'tutorial', humanOnly: false });
   });
 
   it('keeps everything when no topic is active, as the feed does', () => {

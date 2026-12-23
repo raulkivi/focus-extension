@@ -33,7 +33,7 @@ describe('SettingsStore', () => {
     const s = await store.load();
     expect(s.enabled).toBe(false);
     expect(s.surfaces).toEqual({ home: true, search: false, watch: true, shorts: true });
-    expect(s.topics).toEqual([{ id: 'a', name: 'Chess', keywords: [], enabled: true }]);
+    expect(s.topics).toEqual([{ id: 'a', name: 'Chess', keywords: [], enabled: true, humanOnly: false }]);
   });
 
   it('update() applies a change function and persists', async () => {

@@ -14,3 +14,12 @@ export function chromeSyncStorage(chromeApi = globalThis.chrome) {
     },
   };
 }
+
+/** Adapter from chrome.storage.local, for data that is kept on this computer and never synced. */
+export function chromeLocalStorage(chromeApi = globalThis.chrome) {
+  const area = chromeApi.storage.local;
+  return {
+    get: (key) => area.get(key),
+    set: (obj) => area.set(obj),
+  };
+}

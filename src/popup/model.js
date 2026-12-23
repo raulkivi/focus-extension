@@ -11,8 +11,37 @@ export function popupModel(settings, tab, now) {
     countLabel: countLabelFor(tab),
     revealLabel: tab?.revealed ? 'Hide again' : 'Show them',
     resumeLabel: resumeLabelFor(mode, settings, now),
+    tips: tipsFor(settings, tab),
   };
 }
+
+function tipsFor(settings, tab) {
+  return {
+    settings: 'Open settings',
+    focusSwitch: settings.enabled
+      ? 'Focus is on. Click to show every video again'
+      : 'Focus is off. Click to hide off-topic videos again',
+    reveal: tab?.revealed ? 'Hide them again' : 'Show the hidden videos dimmed on this tab',
+    pause: 'Turn focus off for a while. It comes back by itself; set the length in the settings',
+    resume: 'Turn focus back on now',
+    browse: 'Open the welcome page with all topic packs',
+  };
+}
+
+const CHANNEL_RULE_OPTIONS = [
+  {
+    rule: 'allow',
+    label: 'Always show',
+    on: 'Videos of this channel always stay. Click to take it off the list',
+    off: 'Always show videos of this channel, whatever your topics say',
+  },
+  {
+    rule: 'block',
+    label: 'Always hide',
+    on: 'Videos of this channel are always hidden. Click to take it off the list',
+    off: 'Always hide videos of this channel, whatever your topics say',
+  },
+];
 
 /** Buttons for the channel of the video on the active tab; null when there is none. */
 export function channelModel(settings, channel) {
@@ -20,8 +49,10 @@ export function channelModel(settings, channel) {
   const current = new ChannelRules(settings.channels).ruleFor({ channel: channel.name, handle: channel.handle });
   return {
     name: channel.name,
-    options: [['allow', 'Always show'], ['block', 'Always hide']]
-      .map(([rule, label]) => ({ rule, label, pressed: rule === current })),
+    options: CHANNEL_RULE_OPTIONS.map(({ rule, label, on, off }) => {
+      const pressed = rule === current;
+      return { rule, label, pressed, tip: pressed ? on : off };
+    }),
   };
 }
 

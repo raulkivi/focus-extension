@@ -18,7 +18,7 @@ Include:
 
 ## Scope
 
-- In scope: the extension's code in this repository, including the content script on `www.youtube.com`, the extension pages and the optional on-device AI fallback.
+- In scope: the extension's code in this repository, including the content script on `www.youtube.com`, the extension pages, the optional on-device AI fallback and the requests to `www.youtube.com` made for Human-made only topics.
 - Out of scope: YouTube itself, Chrome and its built-in AI model.
 
 The design's security notes and accepted risks are in [docs/architecture.md](docs/architecture.md#security).

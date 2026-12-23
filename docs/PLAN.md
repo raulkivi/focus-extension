@@ -1,12 +1,15 @@
 # Plan
 
+**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+
 ## Decisions (agreed with the user)
 
 | Question | Decision |
 |----------|----------|
-| Matching | Local keywords (topic name + keywords), no network calls |
+| Matching | Local keywords (topic name + keywords); matching makes no network calls |
 | Off-topic videos | Hidden completely, with a counter on the badge and in the popup |
-| AI fallback | Chrome's built-in on-device model only, off by default, no new permission, no network requests by the extension |
+| AI fallback | Chrome's built-in on-device model only, off by default, no new permission; the fallback itself makes no network requests |
+| Human-made only topics | Off by default, no new permission; with the switch on, the extension requests watch pages from youtube.com without cookies or a referrer to read the AI label |
 | Surfaces | Home feed, search results, watch sidebar, Shorts (each can be switched off) |
 | Stack | Manifest V3, plain JavaScript (ES modules) bundled with esbuild; Vitest + jsdom; Playwright e2e |
 
@@ -42,6 +45,9 @@
 - Ads (`ytd-ad-slot-renderer`) are not filtered.
 - Keyword matching misses videos that use other words for a topic. Add synonyms as keywords, or try the AI fallback.
 - The AI fallback has been tested only with a fake model; the quality and speed of its real answers are unknown.
+- **Human-made only** hides only what YouTube labels; an unlabelled AI video passes.
+- If YouTube rewords the AI label, **Human-made only** stops hiding without an error.
+- A Shorts tile without a watch link has no video id, so its label is not checked.
 - Mobile (`m.youtube.com`) is not supported.
 
 ## Phase 2a: UX redesign
@@ -76,6 +82,38 @@ Decisions, design and tasks: [channel-lists.md](channel-lists.md).
 - [x] CH-2 to CH-8: storage, rules, options page with the title test, backup, copy
 - [x] CH-9: always show or hide the current channel from the popup
 - [x] CH-10: component diagram, README screenshots and demo GIF
+
+## Phase 2c: human-made only topics
+
+Decisions, live findings, design and tasks: [human-only.md](human-only.md).
+
+- [x] HO-1: `humanOnly` on the topic model, toggle, backup
+- [x] HO-2: label markers, request language, video id from a tile
+- [x] HO-3: `AiLabels` queue and limits
+- [x] HO-4: `LabelCache` with expiry and cap
+- [x] HO-5: `fetchLabel`
+- [x] HO-6: policy label check, label text, title-test wording
+- [x] HO-7: wiring, options switch, e2e with a mock watch page
+- [x] HO-8: documentation
+- [x] HO-9: `check:live` reports whether a labelled video still shows the marker
+  - Live check, 2026-12-23 (signed out, French locale, search for Sora videos): the built extension asked about 17
+    results within 9 s, hid the 2 that YouTube labels, and sent no cookie and no referrer. `check:live` found the
+    marker on 3 of 3 known labelled videos.
+
+## Phase 2d: help in the interface
+
+Assessment on 2026-12-23: no help link, no tooltips, a topic deleted with one click and no way back, the order of
+rules explained only in the README, and channel cards stretched to empty boxes.
+
+| Id | Task | Files | Complexity | Model |
+|---|---|---|---|---|
+| UH-1 ✅ | `restoreTopic`: put a deleted topic back at its place | `core/topicOps.js` | low | setup8 |
+| UH-2 ✅ | Popup: tooltips from the view model, Help link, Undo after deleting a topic | `popup/`, `ui/components.js`, `ui/help.js` | medium | Sonnet |
+| UH-3 ✅ | Options and welcome: Help link, tooltips, Undo, rule order in "How matching works", channel card alignment | `options/`, `welcome/`, `static/` | medium | Sonnet |
+| UH-4 ✅ | Focus bar tooltips | `content/focusBar.js` | low | Haiku |
+| UH-5 ✅ | README, changelog, screenshots | `README.md`, `CHANGELOG.md`, `docs/` | low | Sonnet |
+
+Order: UH-1 and UH-4 → UH-2 → UH-3 → UH-5.
 
 ## Phase 2 ideas
 

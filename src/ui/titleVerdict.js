@@ -1,7 +1,11 @@
 import { explainVideo } from '../core/explain.js';
 
+// The title test never asks for the label, so a human-only match can only be conditional.
+const HUMAN_ONLY_NOTE = ' Hidden if YouTube labels the video as made with AI.';
+
 const DETAILS = {
-  topic: ({ topicName, keyword }) => `Matches ${topicName} through the keyword “${keyword}”.`,
+  topic: ({ topicName, keyword, humanOnly }) =>
+    `Matches ${topicName} through the keyword “${keyword}”.${humanOnly ? HUMAN_ONLY_NOTE : ''}`,
   allowed: () => 'You always show this channel.',
   blocked: () => 'You always hide this channel.',
   'no-topics': () => 'No topic is active, so only channels you always hide are filtered.',

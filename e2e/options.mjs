@@ -1,5 +1,6 @@
 // Options page: add topic, duplicate, verdict probe, backup import.
 import path from 'node:path';
+import { HELP_URL } from '../src/ui/help.js';
 
 export async function run(h) {
   await h.setSettings();
@@ -69,5 +70,47 @@ export async function run(h) {
   h.check('UX-12b import reports the counts', (await options.textContent('#save-error')) === 'Imported 2, skipped 0');
   const names = (await h.getSettings()).topics.map((t) => t.name);
   h.check('UX-12b import stores the topics', names.includes('Woodturning') && names.includes('Bonsai'));
+  // UH-3: help link, tooltips, rule order
+  const help = options.locator('.opt-nav a.help-link');
+  h.check('options help link opens the guide in a new tab', (await help.getAttribute('href')) === HELP_URL
+    && (await help.getAttribute('target')) === '_blank' && (await help.getAttribute('rel')).includes('noopener'));
+  const titled = async (selector) => {
+    const titles = await options.locator(selector).evaluateAll((els) => els.map((e) => e.title));
+    return titles.length > 0 && titles.every((t) => t !== '' && t !== 'undefined');
+  };
+  for (const selector of ['.topic-head .switch', '.topic-head button.danger', '.chip-remove', '.kw-name',
+    '.topic-human .switch', '#surfaces .switch', '#export-topics', '#import-topics', '#ai-download']) {
+    h.check(`options ${selector} has a tooltip`, await titled(selector));
+  }
+  h.check('options lists the five rules in order', (await options.locator('.opt-order li').count()) === 5);
+
+  // UH-3: channel cards are as tall as their content, not as the form beside them
+  await submit('Ferris Academy', 'allow');
+  await options.waitForSelector('#channels-allow li >> text=Ferris Academy');
+  h.check('options channel row buttons have tooltips', await titled('#channels-allow button'));
+  const height = async (selector) => (await options.locator(selector).boundingBox()).height;
+  const [card, form] = [await height('#channels-allow >> xpath=..'), await height('#channel-form')];
+  h.check(`options channel card is as tall as its content (${Math.round(card)} of ${Math.round(form)} px)`, card < form / 2);
+
+  // UH-3: undo after deleting a topic; every topic in turn would do, a middle one also checks the position.
+  await options.click('.topic:has(h3:text-is("Woodturning")) .topic-human .switch');
+  await options.waitForSelector('.topic-human .switch[aria-checked="true"]');
+  const before = (await h.getSettings()).topics;
+  await options.click('button[aria-label="Delete topic Woodturning"]');
+  await options.waitForSelector('.undo-row >> text=Deleted “Woodturning”');
+  h.check('options: deleting a topic offers Undo', (await h.getSettings()).topics.length === before.length - 1);
+  await options.click('.undo-row button');
+  await options.waitForSelector('.undo-row', { state: 'detached' });
+  await options.waitForSelector('button[aria-label="Delete topic Woodturning"]');
+  h.check('options: Undo restores the topic with keywords, human-made only and place',
+    JSON.stringify((await h.getSettings()).topics) === JSON.stringify(before));
+
+  // UH-3: the offer survives the list becoming empty
+  await h.setSettings({ topics: [before[0]] });
+  await options.click(`button[aria-label="Delete topic ${before[0].name}"]`);
+  await options.waitForSelector('#topic-list .empty');
+  await options.click('.undo-row button');
+  await options.waitForSelector('li.topic');
+  h.check('options: Undo works from an empty topic list', (await h.getSettings()).topics.map((t) => t.name).join() === before[0].name);
   await options.close();
 }

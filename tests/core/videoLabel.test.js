@@ -11,9 +11,14 @@ describe('videoLabel', () => {
     ['blocked', 'Channel you always hide'],
     ['no-match', 'No topic matches'],
     ['short', 'Short'],
+    ['ai-made', 'Labelled AI'],
     ['no-topics', null],
   ])('%s gives %s', (reason, text) => {
     expect(videoLabel({ reason, topicId: 'r' }, topics)).toBe(text);
+  });
+
+  it('needs no topic to say that a video is labelled AI', () => {
+    expect(videoLabel({ reason: 'ai-made', topicId: 'gone' }, [])).toBe('Labelled AI');
   });
 
   it.each(['other', 'constructor', undefined])('gives no label for the unknown reason %s', (reason) => {

@@ -3,6 +3,7 @@ const TEXTS = new Map([
   ['blocked', 'Channel you always hide'],
   ['no-match', 'No topic matches'],
   ['short', 'Short'],
+  ['ai-made', 'Labelled AI'],
 ]);
 
 // Reasons that name a topic. An AI pick is marked, because it can be wrong and no keyword explains it.

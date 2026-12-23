@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { sampleSurface, assessSample } from '../../scripts/selectorHealth.js';
+import { sampleSurface, assessSample, assessAiLabel } from '../../scripts/selectorHealth.js';
 import * as yt from '../fixtures/youtube.js';
 
 const sample = (surface, html) => {
@@ -79,5 +79,83 @@ describe('assessSample', () => {
     const { status, problems } = assessSample({ ...healthy, items: 0, withTitle: 0, withChannel: 0 });
     expect(status).toBe('inconclusive');
     expect(problems[0]).toMatch(/no videos/i);
+  });
+});
+
+describe('assessAiLabel', () => {
+  const labelled = (id) => ({ id, labelled: true });
+  const plain = (id) => ({ id, labelled: false });
+  const failed = (id, error) => ({ id, error });
+
+  it('is ok when at least one known labelled video shows the marker', () => {
+    expect(assessAiLabel([labelled('a'), plain('b'), plain('c')]))
+      .toEqual({ surface: 'ai-label', status: 'ok', problems: [], checked: 3, labelled: 1 });
+  });
+
+  it('is ok when every sample is labelled', () => {
+    expect(assessAiLabel([labelled('a'), labelled('b')])).toMatchObject({ status: 'ok', labelled: 2, checked: 2 });
+  });
+
+  it('is broken when at least two were checked and none shows the marker', () => {
+    expect(assessAiLabel([plain('a'), plain('b'), plain('c')])).toEqual({
+      surface: 'ai-label',
+      status: 'broken',
+      problems: ['None of 3 videos known to be labelled shows the AI label marker; YouTube may have reworded it'],
+      checked: 3,
+      labelled: 0,
+    });
+  });
+
+  it('is broken with exactly two checked, unlabelled videos', () => {
+    expect(assessAiLabel([plain('a'), plain('b')]).status).toBe('broken');
+  });
+
+  it('is inconclusive with only one checked, unlabelled video', () => {
+    expect(assessAiLabel([plain('a')])).toEqual({
+      surface: 'ai-label',
+      status: 'inconclusive',
+      problems: ['Too few sample videos could be read'],
+      checked: 1,
+      labelled: 0,
+    });
+  });
+
+  it('does not count errored samples as checked, so they cannot make the result broken', () => {
+    const result = assessAiLabel([plain('a'), failed('b', 'HTTP 404')]);
+    expect(result).toMatchObject({ status: 'inconclusive', checked: 1 });
+    expect(result.problems).toEqual(['b: HTTP 404', 'Too few sample videos could be read']);
+  });
+
+  it('is broken from two checked unlabelled videos even when others errored', () => {
+    const result = assessAiLabel([plain('a'), plain('b'), failed('c', 'HTTP 404')]);
+    expect(result).toMatchObject({ status: 'broken', checked: 2, labelled: 0 });
+    expect(result.problems).toEqual([
+      'None of 2 videos known to be labelled shows the AI label marker; YouTube may have reworded it',
+    ]);
+  });
+
+  it('is ok when a labelled video is found next to errors', () => {
+    expect(assessAiLabel([labelled('a'), failed('b', 'boom')]))
+      .toMatchObject({ status: 'ok', problems: [], checked: 1, labelled: 1 });
+  });
+
+  it('is inconclusive when every sample errored, listing each error', () => {
+    expect(assessAiLabel([failed('a', 'HTTP 429'), failed('b', 'network down')])).toEqual({
+      surface: 'ai-label',
+      status: 'inconclusive',
+      problems: ['a: HTTP 429', 'b: network down', 'Too few sample videos could be read'],
+      checked: 0,
+      labelled: 0,
+    });
+  });
+
+  it('is inconclusive for an empty array, without throwing', () => {
+    expect(assessAiLabel([])).toEqual({
+      surface: 'ai-label',
+      status: 'inconclusive',
+      problems: ['Too few sample videos could be read'],
+      checked: 0,
+      labelled: 0,
+    });
   });
 });

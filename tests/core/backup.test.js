@@ -3,8 +3,9 @@ import { exportBackup, importBackup } from '../../src/core/backup.js';
 import { DEFAULT_SETTINGS } from '../../src/core/settings.js';
 
 const settings = (topics) => ({ ...DEFAULT_SETTINGS, topics });
-const rust = { id: 'r1', name: 'Rust', keywords: ['tokio'], enabled: true };
-const chess = { id: 'c1', name: 'Chess', keywords: [], enabled: false };
+const rust = { id: 'r1', name: 'Rust', keywords: ['tokio'], enabled: true, humanOnly: false };
+const chess = { id: 'c1', name: 'Chess', keywords: [], enabled: false, humanOnly: false };
+const manual = { id: 'm1', name: 'Haskell', keywords: [], enabled: true, humanOnly: true };
 
 describe('exportBackup', () => {
   it('writes the versioned format without ids', () => {
@@ -12,11 +13,17 @@ describe('exportBackup', () => {
       app: 'youtube-focus',
       version: 1,
       topics: [
-        { name: 'Rust', keywords: ['tokio'], enabled: true },
-        { name: 'Chess', keywords: [], enabled: false },
+        { name: 'Rust', keywords: ['tokio'], enabled: true, humanOnly: false },
+        { name: 'Chess', keywords: [], enabled: false, humanOnly: false },
       ],
       channels: [],
     });
+  });
+
+  it('exports the humanOnly flag without ids', () => {
+    expect(JSON.parse(exportBackup(settings([manual]))).topics).toEqual([
+      { name: 'Haskell', keywords: [], enabled: true, humanOnly: true },
+    ]);
   });
 
   it('pretty-prints with two spaces', () => {
@@ -29,11 +36,28 @@ describe('importBackup', () => {
     const { settings: next, added, skipped } = importBackup(settings([]), exportBackup(settings([rust, chess])));
     expect(added).toBe(2);
     expect(skipped).toBe(0);
-    expect(next.topics.map(({ name, keywords, enabled }) => ({ name, keywords, enabled }))).toEqual([
-      { name: 'Rust', keywords: ['tokio'], enabled: true },
-      { name: 'Chess', keywords: [], enabled: false },
+    expect(next.topics.map(({ name, keywords, enabled, humanOnly }) => ({ name, keywords, enabled, humanOnly }))).toEqual([
+      { name: 'Rust', keywords: ['tokio'], enabled: true, humanOnly: false },
+      { name: 'Chess', keywords: [], enabled: false, humanOnly: false },
     ]);
     for (const t of next.topics) expect(typeof t.id).toBe('string');
+  });
+
+  it('round-trips humanOnly true and false', () => {
+    const { settings: next } = importBackup(settings([]), exportBackup(settings([manual, rust])));
+    expect(next.topics.map((t) => t.humanOnly)).toEqual([true, false]);
+  });
+
+  it('imports a backup made before the field existed as false', () => {
+    const old = JSON.stringify({ app: 'youtube-focus', version: 1, topics: [{ name: 'Rust', keywords: ['tokio'], enabled: true }] });
+    const { settings: next } = importBackup(settings([]), old);
+    expect(next.topics[0].humanOnly).toBe(false);
+  });
+
+  it('imports a junk humanOnly value as false', () => {
+    const backup = JSON.stringify({ app: 'youtube-focus', version: 1, topics: [{ name: 'Rust', humanOnly: 'yes' }] });
+    const { settings: next } = importBackup(settings([]), backup);
+    expect(next.topics[0].humanOnly).toBe(false);
   });
 
   it('skips topics whose name exists, in any case', () => {

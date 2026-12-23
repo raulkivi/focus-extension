@@ -6,14 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Human-made only** switch on each topic, off by default: hides the topic's videos that YouTube labels as made with AI.
+- Tooltips on every control of the popup, the options page, the welcome page and the focus bar.
+- **Help** link to the user guide in the popup, the options page and the welcome page.
+- **Undo** after deleting a topic, in the popup and on the options page.
+- The options page lists which rule wins: Shorts, channel lists, topics, then Human-made only.
+
 ### Changed
 
+- With a **Human-made only** topic, the extension now requests video pages from `youtube.com`, without cookies or a referrer, to read the
+  AI label.
 - New icon: a play triangle inside viewfinder brackets replaces the play triangle in a ring.
 
 ### Fixed
 
 - The keyword placeholder on the options page no longer gets cut off.
 - Video labels stay on the thumbnail of stacked course and playlist results in search.
+- The channel list cards on the options page are as tall as their content, not as the form beside them.
+- The popup no longer shows a lone dash as the count when the active tab is not YouTube.
 
 ## [0.1.0] - 2026-12-23
 

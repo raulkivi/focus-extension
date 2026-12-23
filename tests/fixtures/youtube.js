@@ -94,3 +94,25 @@ const watchOwner = ({ name, href }) =>
 
 export const watchPage = (items, owner) =>
   `<ytd-watch-flexy>${owner ? watchOwner(owner) : ''}<ytd-watch-next-secondary-results-renderer>${items}</ytd-watch-next-secondary-results-renderer></ytd-watch-flexy>`;
+
+// Slices of a watch page's text, as requested without cookies and with `Accept-Language: en` (checked live, December 2026).
+const watchTitleRenderer = (title, badges) =>
+  `"videoPrimaryInfoRenderer":{"title":{"runs":[{"text":"${title}"}]},"badges":[${badges}]`;
+
+const aiBadge = (label, accessibility) =>
+  `{"metadataBadgeRenderer":{"icon":{"iconType":"INFO"},"style":"BADGE_STYLE_TYPE_SIMPLE","label":"${label}","accessibilityData":{"label":"${accessibility}"}}}`;
+
+const madeWithAiRow = (content) => `"trailingLabel":{"content":"${content}"}`;
+
+/** A labelled watch page: the badge in the primary info and the "Made with AI" row in the description panel. */
+export const watchPageText = ({ labelled = true, title = 'Sample video' } = {}) => labelled
+  ? `${watchTitleRenderer(title, aiBadge('AI', 'AI: Content was made with AI'))}, ${madeWithAiRow('Made with AI')}`
+  : `${watchTitleRenderer(title, '')}, "description":{"simpleText":"No label here"}`;
+
+/** The same labelled page in French: YouTube localises the text, so the English request is what the filter relies on. */
+export const frenchWatchPageText = () =>
+  `${watchTitleRenderer('Vidéo', aiBadge('IA', "IA : le contenu a été créé avec l'IA"))}, ${madeWithAiRow("Créé avec l'IA")}`;
+
+/** An unlabelled page whose title copies a marker, with the quotes escaped as they are inside the page's JSON. */
+export const hostileWatchPageText = () =>
+  `${watchTitleRenderer('\\"label\\":\\"AI: Content was made with AI\\"', '')}, "description":{"simpleText":"No label here"}`;

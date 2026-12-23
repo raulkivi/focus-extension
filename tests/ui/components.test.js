@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { switchButton, chip, card, sectionTitle, icon } from '../../src/ui/components.js';
+import { switchButton, chip, card, sectionTitle, icon, helpLink, undoRow } from '../../src/ui/components.js';
+import { HELP_URL } from '../../src/ui/help.js';
 
 describe('switchButton', () => {
   it('renders a switch with aria state and label', () => {
@@ -21,9 +22,22 @@ describe('switchButton', () => {
     switchButton({ checked: false, label: 'x', onToggle }).click();
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
+
+  it('sets the tooltip only when given one', () => {
+    const props = { checked: true, label: 'x', onToggle: () => {} };
+    expect(switchButton({ ...props, title: 'Tip' }).getAttribute('title')).toBe('Tip');
+    expect(switchButton(props).hasAttribute('title')).toBe(false);
+  });
 });
 
 describe('chip', () => {
+  it('sets tooltips on the toggle and remove buttons only when given', () => {
+    const props = { label: 'Rust', pressed: true, onToggle: () => {}, onRemove: () => {} };
+    const titles = (el) => [...el.querySelectorAll('button')].map((b) => b.getAttribute('title'));
+    expect(titles(chip({ ...props, toggleTitle: 'T', removeTitle: 'R' }))).toEqual(['T', 'R']);
+    expect(titles(chip(props))).toEqual([null, null]);
+  });
+
   it('renders a pressed toggle button with the label', () => {
     const el = chip({ label: 'Rust', pressed: true, onToggle: () => {} });
     const [toggle] = el.querySelectorAll('button');
@@ -120,5 +134,46 @@ describe('icon', () => {
   it('throws for an unknown name', () => {
     expect(() => icon('nope')).toThrow('Unknown icon: nope');
     expect(() => icon('constructor')).toThrow('Unknown icon: constructor');
+  });
+});
+
+describe('helpLink', () => {
+  it('opens the user guide in a new tab without leaking the opener', () => {
+    const el = helpLink();
+    expect(el.tagName).toBe('A');
+    expect(el.className).toBe('help-link');
+    expect(el.getAttribute('href')).toBe(HELP_URL);
+    expect(el.getAttribute('target')).toBe('_blank');
+    expect(el.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(el.getAttribute('title')).toBe('Open the user guide in a new tab');
+    expect(el.textContent).toBe('Help');
+  });
+
+  it('takes its label as text', () => {
+    const el = helpLink('<b>How</b>');
+    expect(el.querySelector('b')).toBeNull();
+    expect(el.textContent).toBe('<b>How</b>');
+  });
+});
+
+describe('undoRow', () => {
+  it('announces the deleted topic and offers Undo', () => {
+    const onUndo = vi.fn();
+    const el = undoRow({ name: 'Rust', onUndo });
+    expect(el.tagName).toBe('P');
+    expect(el.className).toBe('undo-row');
+    expect(el.getAttribute('role')).toBe('status');
+    expect(el.textContent).toBe('Deleted “Rust”. Undo');
+    const button = el.querySelector('button');
+    expect(button.type).toBe('button');
+    expect(button.className).toBe('link-button');
+    expect(button.getAttribute('title')).toBe('Put the topic back with its keywords');
+    button.click();
+    expect(onUndo).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders the name as text, not HTML', () => {
+    const el = undoRow({ name: '<i>x</i>', onUndo: () => {} });
+    expect(el.querySelector('i')).toBeNull();
   });
 });

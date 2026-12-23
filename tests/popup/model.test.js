@@ -208,6 +208,10 @@ describe('popupModel — resumeLabel', () => {
 });
 
 describe('channelModel', () => {
+  const ALLOW_TIP = 'Always show videos of this channel, whatever your topics say';
+  const ALLOWED_TIP = 'Videos of this channel always stay. Click to take it off the list';
+  const BLOCK_TIP = 'Always hide videos of this channel, whatever your topics say';
+  const BLOCKED_TIP = 'Videos of this channel are always hidden. Click to take it off the list';
   const channel = { name: 'Fireship', handle: '@fireship' };
   const listed = (rule) => ({ channels: [{ id: 'f', name: 'Fireship', handle: null, rule }] });
 
@@ -222,7 +226,33 @@ describe('channelModel', () => {
   ])('offers both rules for a channel that is %s', (_name, s, [allow, block]) => {
     expect(channelModel(s, channel)).toEqual({
       name: 'Fireship',
-      options: [{ rule: 'allow', label: 'Always show', pressed: allow }, { rule: 'block', label: 'Always hide', pressed: block }],
+      options: [
+        { rule: 'allow', label: 'Always show', pressed: allow, tip: allow ? ALLOWED_TIP : ALLOW_TIP },
+        { rule: 'block', label: 'Always hide', pressed: block, tip: block ? BLOCKED_TIP : BLOCK_TIP },
+      ],
     });
+  });
+});
+
+describe('popupModel — tips', () => {
+  const tips = (s = settings(), t = null) => popupModel(s, t, NOW).tips;
+
+  it('explains the settings, pause and resume buttons', () => {
+    expect(tips()).toMatchObject({
+      settings: 'Open settings',
+      pause: 'Turn focus off for a while. It comes back by itself; set the length in the settings',
+      resume: 'Turn focus back on now',
+      browse: 'Open the welcome page with all topic packs',
+    });
+  });
+
+  it('says what clicking the focus switch does', () => {
+    expect(tips().focusSwitch).toBe('Focus is on. Click to show every video again');
+    expect(tips(settings({ enabled: false })).focusSwitch).toBe('Focus is off. Click to hide off-topic videos again');
+  });
+
+  it('says what clicking the reveal button does', () => {
+    expect(tips(settings(), tab()).reveal).toBe('Show the hidden videos dimmed on this tab');
+    expect(tips(settings(), tab({ revealed: true })).reveal).toBe('Hide them again');
   });
 });
