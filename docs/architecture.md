@@ -1,5 +1,7 @@
 # Architecture
 
+**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+
 ## Overview
 
 ![Component overview](diagrams/overview.drawio.svg)
@@ -111,6 +113,8 @@ Shorts shelves, and the videos in them, get no label.
 - **Recycled elements:** each scan makes the labels match its result exactly, so stale ones are updated or removed.
 - **Placement:** the thumbnail's top corner, out of the flow and click-through, clear of the title, duration and menu.
   It has its own background, so it reads the same in both YouTube themes. Long names are cut off with an ellipsis.
+  A course or playlist result in search draws a stack above its thumbnail, so there the label sits 10 px lower
+  (`STACKED_THUMBNAIL`, checked live on 2026-12-23).
 - **Dim mode:** on a labelled video the fading moves from the item to its children, so the label stays readable.
 - **Accessibility tradeoff:** CSS-generated text is not read reliably by screen readers, and it cannot be selected or found
   with Ctrl+F. Real elements would be, but they would live in tiles YouTube recycles and would trigger rescans.
