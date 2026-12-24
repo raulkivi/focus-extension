@@ -1,6 +1,6 @@
 # Plan
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 ## Decisions (agreed with the user)
 
@@ -35,6 +35,7 @@
 - [x] Badge text accepts only positive integers, capped at `999+`
 - [x] Popup and options show storage write errors (for example sync quota) instead of failing silently
 - [x] CI workflow: unit tests, build and e2e smoke test on every PR
+- [x] Release workflow: a version tag builds the store zip in CI, with a checksum, into a draft release
 - [x] e2e launches full Chromium (`channel: 'chromium'`); the default headless shell cannot load extensions
 
 ## Known limitations
