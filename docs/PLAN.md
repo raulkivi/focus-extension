@@ -45,7 +45,7 @@ Details, fixes and first tests: [threat-model.md](threat-model.md).
 - [ ] F-1 (owner): enable private vulnerability reporting on GitHub
 - [ ] F-2 (owner): protect `main`; then build the release zip in CI
 - [ ] F-3: focus bar ignores clicks made by scripts
-- [ ] F-4: AI label marker that a title cannot match; needs a live check
+- [ ] F-4: AI label marker that a title cannot match; needs a live labelled page from a normal connection
 - [ ] F-5: backup import says when it turns on Human-made only
 - [ ] F-6: timeout and redirect rule for label requests
 - [ ] F-7: clear the list of checked videos

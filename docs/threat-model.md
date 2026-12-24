@@ -185,8 +185,8 @@ escaped and harmless, and that case is tested. A title or description that *is* 
 wherever YouTube stores it under a `content` key. A suggestion with that title would then mark the video being checked, and the
 wrong answer is kept for 90 days.
 
-- **Unconfirmed:** reproduced with a made-up page. Whether today's YouTube pages store titles this way was not checked,
-  because the site was not reachable.
+- **Confirmed in parts:** the wrong answer was reproduced with a made-up page. Two live watch pages each stored 20
+  suggested titles, and the description, under a `content` key (2026-12-24). No live video with that exact title was tried.
 - **Fix:** record a live page's structure around the label first. Then require context that only the label has, such as
   its renderer's name, or read only the watched video's part of the data.
 - **Test first:** `tests/content/aiLabelFetch.test.js`: a page with a suggestion titled `Made with AI`, and one with that
@@ -206,6 +206,8 @@ page says only `Imported 1, skipped 0`.
 Two requests that never finish stop all label checks in that tab until the page reloads or filtering is turned off and on. Redirects are followed, although the privacy
 statement says that nothing is requested from another site.
 
+- **Related:** a bot-check page that answers with status 200 counts as "not labelled" (see [Evidence](#evidence)).
+  Treating it as a refusal, like 429, would avoid storing wrong answers.
 - **Fix:** an injected timeout of about 20 s that counts as a failure, and `redirect: 'error'`. Check live that normal
   watch pages do not redirect. A size limit is optional, because the only sender is YouTube.
 - **Test first:** `tests/core/aiLabels.test.js`: a request that never settles frees its place after the timeout.
@@ -245,7 +247,11 @@ Checked on 2026-12-24:
 | `npm audit` | 0 known vulnerabilities |
 | Published 0.2.1 zip against a build of tag `v0.2.1` | Identical files |
 
-Not checked: live YouTube, the real AI model, Dependabot's state, two-factor authentication on GitHub, and the package
+Live watch pages, signed out from a data centre: the first two requests got pages that asked to "confirm you're not a
+bot" and held no AI label, although both videos are known to carry it. The extension would store such an answer as "not
+labelled" for 7 days. The next two were redirected to `www.google.com`, which supports the redirect rule in F-6.
+
+Not checked: the AI label on live pages from a normal connection, the real AI model, Dependabot's state, two-factor authentication on GitHub, and the package
 uploaded to the Chrome Web Store.
 
 ## When to update this document
