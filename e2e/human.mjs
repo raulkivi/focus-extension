@@ -98,9 +98,29 @@ export async function run(h) {
   await options.click(SWITCH);
   await options.waitForSelector(`${SWITCH}[aria-checked="false"]`);
   h.check('switch off: the labelled video returns', await eventually(async () => (await shown()) === 3));
+  const forgotten = async () => (await h.getLocal('aiLabels')) === undefined;
+  h.check('switch off: the list of checked videos is deleted', await eventually(forgotten));
+  await settle(page); // longer than the pause before an open tab saves
+  h.check('switch off: the open tab does not write the list back', await forgotten());
+
+  // A list left behind by an older version goes with the next YouTube page.
+  const putList = () => h.worker.evaluate((day) => chrome.storage.local.set({ aiLabels: { AAAAAAAAAAA: [1, day] } }), today());
+  await putList();
+  await page.reload();
+  h.check('an unused list is deleted when YouTube opens', await eventually(forgotten));
 
   await options.close();
   await page.close();
+
+  // Without a YouTube tab the worker has to do it.
+  const rust = (await h.getSettings()).topics[0];
+  await h.setSettings({ topics: [{ ...rust, humanOnly: true }] });
+  await putList();
+  await h.setSettings({ topics: [{ ...rust, humanOnly: true, enabled: false }] });
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  h.check('a human-only topic that is switched off keeps the list', !(await forgotten()));
+  await h.setSettings({ topics: [{ ...rust, humanOnly: false }] });
+  h.check('the list is deleted without a YouTube tab open', await eventually(forgotten));
   await h.context.clearCookies({ name: 'SID' });
   await h.clearLocal();
   await h.setSettings();

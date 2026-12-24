@@ -19,6 +19,10 @@ const makeStorage = (initial = {}) => {
       if (state.failSet) throw new Error('storage.set failed');
       Object.assign(state.data, object);
     },
+    async remove(key) {
+      if (state.failRemove) throw new Error('storage.remove failed');
+      delete state.data[key];
+    },
   };
 };
 
@@ -414,5 +418,83 @@ describe('LabelCache save while answers keep arriving', () => {
     arrived = () => {};
     await cache.save();
     expect(storage.state.data[LABEL_CACHE_KEY]).toEqual({ aaaaaaaaaaa: [1, 1000], bbbbbbbbbbb: [0, 1000] });
+  });
+});
+
+describe('LabelCache clear', () => {
+  const ID = 'aaaaaaaaaaa';
+  const stored = () => ({ [LABEL_CACHE_KEY]: { [ID]: [1, 1000] }, other: 'kept' });
+  const cacheOver = (storage) => new LabelCache({ storage, now: () => atDay(1000) });
+
+  /** Makes the next call of `method` finish only when the returned function is called. */
+  const hold = (storage, method) => {
+    const original = storage[method].bind(storage);
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    storage[method] = async (argument) => { const result = await original(argument); await gate; return result; };
+    return release;
+  };
+
+  it('empties memory and storage, and leaves other keys alone', async () => {
+    const storage = makeStorage(stored());
+    const cache = cacheOver(storage);
+    await cache.load();
+    await cache.clear();
+    expect(cache.get(ID)).toBeUndefined();
+    expect(storage.state.data).toEqual({ other: 'kept' });
+  });
+
+  it('leaves nothing for a later save to write', async () => {
+    const storage = makeStorage();
+    const cache = cacheOver(storage);
+    cache.set(ID, true);
+    await cache.clear();
+    await cache.save();
+    expect(storage.state.setCalls).toBe(0);
+  });
+
+  // An open tab may be saving at the moment the list is cleared.
+  it.each(['get', 'set'])('is not undone by a save that is waiting for storage.%s', async (method) => {
+    const storage = makeStorage();
+    const cache = cacheOver(storage);
+    cache.set(ID, true);
+    const release = hold(storage, method);
+    const saving = cache.save();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const clearing = cache.clear();
+    release();
+    await Promise.all([saving, clearing]);
+    expect(cache.get(ID)).toBeUndefined();
+    expect(storage.state.data).toEqual({});
+  });
+
+  it('is not undone by a load under way', async () => {
+    const storage = makeStorage(stored());
+    const cache = cacheOver(storage);
+    const release = hold(storage, 'get');
+    const loading = cache.load();
+    await cache.clear();
+    release();
+    await loading;
+    expect(cache.get(ID)).toBeUndefined();
+  });
+
+  it('records and saves new answers afterwards', async () => {
+    const storage = makeStorage();
+    const cache = cacheOver(storage);
+    cache.set(ID, true);
+    await cache.clear();
+    cache.set('bbbbbbbbbbb', false);
+    await cache.save();
+    expect(storage.state.data[LABEL_CACHE_KEY]).toEqual({ bbbbbbbbbbb: [0, 1000] });
+  });
+
+  it('does not reject when storage.remove fails, and still empties memory', async () => {
+    const storage = makeStorage();
+    storage.state.failRemove = true;
+    const cache = cacheOver(storage);
+    cache.set(ID, true);
+    await expect(cache.clear()).resolves.toBeUndefined();
+    expect(cache.get(ID)).toBeUndefined();
   });
 });

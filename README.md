@@ -1,6 +1,6 @@
 # Focus
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 A Chrome extension (Manifest V3) that keeps your YouTube recommendations on topic. You define
 **focus topics** (for example *Rust* with keywords `cargo, tokio`), and the extension hides every
@@ -100,7 +100,7 @@ recommended video that doesn't match one of them.
 - **Several topics:** when a video matches more than one, only the first matching topic in your list counts.
 - **Channels:** each video is judged by its own label. Videos of an always-shown channel are never checked.
 - **Cache:** answers are kept in `chrome.storage.local`, at most 3,000 videos; "labelled" for 90 days and "not labelled"
-  for 7.
+  for 7. The list is deleted when no topic is **Human-made only** any more.
 - **Test a video title:** it never asks YouTube, so for such a topic it says the video stays, and is hidden if labelled.
 - **Failures:** a failed request counts as "not labelled". After an HTTP 429 or 403, or three failures in a row, the
   extension stops asking until you reload the page or turn filtering off and on.
