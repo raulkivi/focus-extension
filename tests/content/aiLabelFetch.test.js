@@ -25,6 +25,8 @@ describe('createLabelFetcher', () => {
       credentials: 'omit',
       // No referrer, so YouTube does not learn which page (for example which search) listed the video.
       referrerPolicy: 'no-referrer',
+      // A redirect could lead to another site, and only youtube.com may be asked.
+      redirect: 'error',
       headers: { 'Accept-Language': 'en' },
       signal,
     });

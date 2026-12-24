@@ -1,10 +1,18 @@
 # Changelog
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Security
+
+- The requests for **Human-made only** topics no longer follow redirects, so they cannot reach another site.
+
+### Fixed
+
+- A request for the AI label that never ends is stopped after 20 seconds, so it no longer blocks later checks.
 
 ## [0.2.1] - 2026-12-23
 

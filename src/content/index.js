@@ -39,6 +39,8 @@ const labels = new AiLabels({
     },
   },
   onAnswer: () => schedule(),
+  setTimer: (fn, ms) => setTimeout(fn, ms),
+  clearTimer: (handle) => clearTimeout(handle),
 });
 const filter = new FeedFilter({
   root: document,

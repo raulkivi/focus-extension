@@ -1,6 +1,6 @@
 # Plan
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 ## Decisions (agreed with the user)
 
@@ -36,6 +36,8 @@
 - [x] Popup and options show storage write errors (for example sync quota) instead of failing silently
 - [x] CI workflow: unit tests, build and e2e smoke test on every PR
 - [x] e2e launches full Chromium (`channel: 'chromium'`); the default headless shell cannot load extensions
+- [x] AI label requests stop after 20 s and do not follow redirects
+  - [ ] Owner: run `npm run check:live`, which uses the same request, to confirm that watch pages do not redirect
 
 ## Known limitations
 
