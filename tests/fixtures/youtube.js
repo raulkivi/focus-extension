@@ -116,3 +116,17 @@ export const frenchWatchPageText = () =>
 /** An unlabelled page whose title copies a marker, with the quotes escaped as they are inside the page's JSON. */
 export const hostileWatchPageText = () =>
   `${watchTitleRenderer('\\"label\\":\\"AI: Content was made with AI\\"', '')}, "description":{"simpleText":"No label here"}`;
+
+const playability = (status, reason) => `"playabilityStatus":{"status":"${status}","reason":"${reason}"`;
+
+/** The bot check that YouTube can send with status 200 in place of the normal page (seen live, 2026-12-24). */
+export const botCheckPageText = ({ apostrophe = '\u2019' } = {}) =>
+  `${playability('LOGIN_REQUIRED', `Sign in to confirm you${apostrophe}re not a bot`)}}`;
+
+/** An age-restricted video, signed out: the same status with another reason (from general knowledge, not checked live). */
+export const ageRestrictedPageText = () =>
+  `${playability('LOGIN_REQUIRED', 'Sign in to confirm your age')}}, ${watchPageText({ labelled: false })}`;
+
+/** An unlabelled page whose title copies the bot check, with the quotes escaped as they are inside the page's JSON. */
+export const hostileBotCheckPageText = () =>
+  watchPageText({ labelled: false, title: botCheckPageText().replaceAll('"', '\\"') });

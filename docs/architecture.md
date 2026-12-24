@@ -1,6 +1,6 @@
 # Architecture
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 ## Overview
 
@@ -166,11 +166,13 @@ means "no topic", so the feed behaves as without the AI. Details and limits: [ai
    `chrome.storage.local` before the first scan.
 2. An unknown video gives `null`, so it stays, and is queued: two requests at a time, at most 60 waiting.
 3. `fetchLabel(videoId, signal)` (`content/aiLabelFetch.js`) requests the watch page with `Accept-Language: en` and looks
-   for `AI_LABEL_MARKERS` from `selectors.js`.
+   for `AI_LABEL_MARKERS` from `selectors.js`. Without a label, it looks for `BOT_CHECK_MARKERS`.
 4. The answer goes into the cache. `index.js` saves it after a 1 s pause (at most 5 s), merged with what other tabs saved.
    A "labelled" answer also triggers a rescan, which hides the video.
-5. A failed request counts as "not labelled" until the page reloads. HTTP 429 or 403, or three failures in a row, stop
-   all asking until the feature is turned off and on or the page reloads.
+5. A failed request counts as "not labelled" until the page reloads. HTTP 429 or 403, a bot check (sent with
+   status 200), or three failures in a row, stop all asking until the feature is turned off and on or the page reloads.
+   A bot check is recognised by its reason text, because age-restricted videos should have the same `LOGIN_REQUIRED`
+   status (not checked live).
 6. Pause, the master switch or no active human-only topic aborts the running requests and empties the queue. An in-app
    navigation empties the queue only.
 

@@ -1,10 +1,15 @@
 # Changelog
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Fixed
+
+- **Human-made only**: when YouTube answers with a bot check, the extension stops asking and no longer stores the video
+  as "not labelled" for 7 days.
 
 ## [0.2.1] - 2026-12-23
 
