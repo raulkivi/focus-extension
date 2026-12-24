@@ -42,8 +42,9 @@
 Details, fixes and first tests: [threat-model.md](threat-model.md).
 
 - [x] Threat model of version 0.2.1
-- [ ] F-1 (owner): enable private vulnerability reporting on GitHub
-- [ ] F-2 (owner): protect `main`. The release zip built in CI is in #15
+- [x] F-1 (owner): enable private vulnerability reporting on GitHub
+- [x] F-2 (owner): protect `main`
+- [ ] F-2: build the release zip in CI (#15), and add a rule for `v*` tags (owner)
 - [ ] F-3: focus bar ignores clicks made by scripts (#11)
 - [ ] F-4: AI label marker that a title cannot match (#16); still needs a look at a live labelled page
 - [ ] F-5: backup import says when it turns on Human-made only (#12)

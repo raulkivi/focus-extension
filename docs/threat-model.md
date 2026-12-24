@@ -16,8 +16,8 @@ findings, none rated high. A fix in a pull request counts only once it is merged
 
 | Id | Finding | Rating | Status on 2026-12-24 |
 |---|---|---|---|
-| [F-1](#f-1-private-vulnerability-reporting-is-off) | `SECURITY.md` sends reporters to a form that is switched off | Medium | Open: owner setting |
-| [F-2](#f-2-one-account-can-change-main-and-publish) | `main` is unprotected, and one person holds the whole release path | Medium | Release build in [#15](https://github.com/raulkivi/focus-extension/pull/15); protecting `main` is open: owner setting |
+| [F-1](#f-1-private-vulnerability-reporting-is-off) | `SECURITY.md` sent reporters to a form that was switched off | Medium | Fixed: private reporting is on |
+| [F-2](#f-2-one-account-can-change-main-and-publish) | `main` was unprotected, and one person holds the whole release path | Medium | Release build in [#15](https://github.com/raulkivi/focus-extension/pull/15); `main` is protected |
 | [F-3](#f-3-youtubes-page-can-pause-focus-on-every-device) | Scripts in YouTube's page can press the focus bar's buttons, which changes synced settings | Medium | Fix in [#11](https://github.com/raulkivi/focus-extension/pull/11) |
 | [F-4](#f-4-a-video-titled-made-with-ai-can-fake-the-ai-label) | Text that is exactly `Made with AI` can fake the AI label | Medium | Fix in [#16](https://github.com/raulkivi/focus-extension/pull/16) |
 | [F-5](#f-5-importing-a-backup-can-turn-on-network-requests) | Importing a backup can turn on Human-made only, and its requests, without saying so | Low | Fix in [#12](https://github.com/raulkivi/focus-extension/pull/12) |
@@ -140,10 +140,10 @@ transactions, and Git and the store dashboard record releases.
 
 | Id | Type | Threat | Existing control | Rating | Status |
 |---|---|---|---|---|---|
-| T-22 | E, T | A taken-over GitHub or store account ships malicious code | 2-Step Verification on the store account (owner's checklist). `main` has no protection | Low / High → Medium | **F-2** |
+| T-22 | E, T | A taken-over GitHub or store account ships malicious code | 2-Step Verification on the store account (owner's checklist). `main` takes only pull requests that pass `test`. The account can still change that rule | Low / High → Medium | **F-2** |
 | T-23 | E, T | A malicious npm package changes the bundle | No runtime packages, `npm ci` with a lockfile and integrity hashes. esbuild still writes the shipped code | Low / High → Medium | **F-2** |
 | T-24 | T | A CI action or pull request abuses the workflow | Actions pinned by SHA, read-only token, no secrets, `pull_request` trigger | Low / Medium → Low | Mitigated |
-| T-25 | I | A vulnerability is reported in public, or not at all | `SECURITY.md` describes a private route that does not work | Medium / Medium → Medium | **F-1** |
+| T-25 | I | A vulnerability is reported in public, or not at all | `SECURITY.md` describes a private route, which works since 2026-12-24 | Low / Medium → Low | **F-1**, fixed |
 
 ## Findings
 
@@ -151,15 +151,26 @@ Fixes start with the failing test named here, and keep to the injected-collabora
 
 ### F-1: Private vulnerability reporting is off
 
-`SECURITY.md` says to use **Report a vulnerability** on the Security tab, but GitHub reports the setting as disabled, so
-reporters have no private route.
+**Fixed on 2026-12-24:** the owner enabled it, and GitHub's API confirms it.
+
+`SECURITY.md` says to use **Report a vulnerability** on the Security tab, but GitHub reported the setting as disabled, so
+reporters had no private route.
 
 - **Fix (owner, settings):** Settings → Security → **Private vulnerability reporting** → Enable.
 
 ### F-2: One account can change main and publish
 
-`main` has no branch protection or ruleset, so a stolen GitHub session can change it without a pull request or passing CI.
+**Partly fixed on 2026-12-24:** the ruleset "Protect main" is active, with no bypass. It requires a pull request and the
+`test` check, and blocks force pushes and deletion. The release build is in
+[#15](https://github.com/raulkivi/focus-extension/pull/15).
+
+`main` had no branch protection or ruleset, so a stolen GitHub session could change it without a pull request or passing CI.
 The store package is built and uploaded by hand.
+
+- **Still open:** no rule covers `v*` tags, which will start the release build. Two-factor authentication on GitHub and Dependabot
+  alerts are not confirmed.
+- **Remains:** no approving review is required, because there is one maintainer, and whoever controls that account can
+  merge a pull request or switch the rule off.
 
 - **Fix (owner, settings):** add a ruleset for `main`: require a pull request and the `test` check, and block force pushes
   and deletion. Confirm two-factor authentication on GitHub. Turn on Dependabot alerts.
@@ -229,7 +240,7 @@ statement says that only removing the extension deletes it.
 
 | Order | Findings | Effort | Who |
 |---|---|---|---|
-| 1 | F-1, F-2 settings | Low | Owner |
+| 1 | F-1, F-2 settings (done) | Low | Owner |
 | 2 | F-3 | Low | Code |
 | 3 | F-4 | Medium, needs a live check | Code |
 | 4 | F-6, F-5, F-7 | Low each | Code |
@@ -245,7 +256,7 @@ Checked on 2026-12-24:
 | F-4 with a made-up watch page | Title or description `Made with AI` → labelled. A title containing the whole marker → not labelled |
 | F-5 with a made-up backup | `humanOnly: true` imported; the result holds only counts |
 | F-6 with requests that never finish | 2 of 10 started, and the rest waited |
-| Repository settings, through GitHub's API | Private vulnerability reporting off, `main` not protected, no rulesets |
+| Repository settings, through GitHub's API | At first: private vulnerability reporting off, `main` not protected, no rulesets. At 04:48 UTC: reporting on, "Protect main" active |
 | `npm audit` | 0 known vulnerabilities |
 | Published 0.2.1 zip against a build of tag `v0.2.1` | Identical files |
 
