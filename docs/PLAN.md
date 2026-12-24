@@ -37,7 +37,9 @@
 - [x] CI workflow: unit tests, build and e2e smoke test on every PR
 - [x] e2e launches full Chromium (`channel: 'chromium'`); the default headless shell cannot load extensions
 - [x] AI label requests stop after 20 s and do not follow redirects
-  - [ ] Owner: run `npm run check:live`, which uses the same request, to confirm that watch pages do not redirect
+  - Live check, 2026-12-24 (signed out, from a data centre): two watch pages answered without a redirect. After that,
+    YouTube's bot check redirected to `www.google.com`, which the extension would have followed before.
+  - [ ] Owner: run `npm run check:live` from a normal connection. The bot check left the AI label itself unconfirmed.
 
 ## Known limitations
 
