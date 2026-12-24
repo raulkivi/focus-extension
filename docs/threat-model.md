@@ -11,18 +11,18 @@ likelihood and impact. Based on reading all of `src/`, the build and CI, and on 
 The extension has a small attack surface: one permission, one site, no server, no runtime dependencies and no HTML
 built from data. No way was found for a web page to run code in the extension or read its storage.
 
-The most damaging threat is not in the code: whoever can publish an update reaches every user. Seven findings are open,
-none rated high:
+The most damaging threat is not in the code: whoever can publish an update reaches every user. There are seven
+findings, none rated high. A fix in a pull request counts only once it is merged and released:
 
-| Id | Finding | Rating |
-|---|---|---|
-| [F-1](#f-1-private-vulnerability-reporting-is-off) | `SECURITY.md` sends reporters to a form that is switched off | Medium |
-| [F-2](#f-2-one-account-can-change-main-and-publish) | `main` is unprotected, and one person holds the whole release path | Medium |
-| [F-3](#f-3-youtubes-page-can-pause-focus-on-every-device) | Scripts in YouTube's page can press the focus bar's buttons, which changes synced settings | Medium |
-| [F-4](#f-4-a-video-titled-made-with-ai-can-fake-the-ai-label) | Text that is exactly `Made with AI` can fake the AI label | Medium |
-| [F-5](#f-5-importing-a-backup-can-turn-on-network-requests) | Importing a backup can turn on Human-made only, and its requests, without saying so | Low |
-| [F-6](#f-6-label-requests-have-no-timeout-size-limit-or-redirect-rule) | Label requests have no timeout, size limit or redirect rule | Low |
-| [F-7](#f-7-the-list-of-checked-videos-outlives-the-feature) | The list of checked videos stays after the feature is turned off | Low |
+| Id | Finding | Rating | Status on 2026-12-24 |
+|---|---|---|---|
+| [F-1](#f-1-private-vulnerability-reporting-is-off) | `SECURITY.md` sends reporters to a form that is switched off | Medium | Open: owner setting |
+| [F-2](#f-2-one-account-can-change-main-and-publish) | `main` is unprotected, and one person holds the whole release path | Medium | Release build in [#15](https://github.com/raulkivi/focus-extension/pull/15); protecting `main` is open: owner setting |
+| [F-3](#f-3-youtubes-page-can-pause-focus-on-every-device) | Scripts in YouTube's page can press the focus bar's buttons, which changes synced settings | Medium | Fix in [#11](https://github.com/raulkivi/focus-extension/pull/11) |
+| [F-4](#f-4-a-video-titled-made-with-ai-can-fake-the-ai-label) | Text that is exactly `Made with AI` can fake the AI label | Medium | Fix in [#16](https://github.com/raulkivi/focus-extension/pull/16) |
+| [F-5](#f-5-importing-a-backup-can-turn-on-network-requests) | Importing a backup can turn on Human-made only, and its requests, without saying so | Low | Fix in [#12](https://github.com/raulkivi/focus-extension/pull/12) |
+| [F-6](#f-6-label-requests-have-no-timeout-size-limit-or-redirect-rule) | Label requests have no timeout, size limit or redirect rule | Low | Fix in [#13](https://github.com/raulkivi/focus-extension/pull/13); bot check in [#17](https://github.com/raulkivi/focus-extension/pull/17) |
+| [F-7](#f-7-the-list-of-checked-videos-outlives-the-feature) | The list of checked videos stays after the feature is turned off | Low | Fix in [#14](https://github.com/raulkivi/focus-extension/pull/14) |
 
 ## What is protected
 
@@ -187,6 +187,8 @@ wrong answer is kept for 90 days.
 
 - **Confirmed in parts:** the wrong answer was reproduced with a made-up page. Two live watch pages each stored 20
   suggested titles, and the description, under a `content` key (2026-12-24). No live video with that exact title was tried.
+- **Marker chosen:** `"trailingLabel":{"content":"Made with AI"`, from the page recorded on 2026-12-23. On two live pages that key
+  held only YouTube's own date. It still needs a look at a live labelled page.
 - **Fix:** record a live page's structure around the label first. Then require context that only the label has, such as
   its renderer's name, or read only the watched video's part of the data.
 - **Test first:** `tests/content/aiLabelFetch.test.js`: a page with a suggestion titled `Made with AI`, and one with that

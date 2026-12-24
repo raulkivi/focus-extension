@@ -43,12 +43,12 @@ Details, fixes and first tests: [threat-model.md](threat-model.md).
 
 - [x] Threat model of version 0.2.1
 - [ ] F-1 (owner): enable private vulnerability reporting on GitHub
-- [ ] F-2 (owner): protect `main`; then build the release zip in CI
-- [ ] F-3: focus bar ignores clicks made by scripts
-- [ ] F-4: AI label marker that a title cannot match; needs a live labelled page from a normal connection
-- [ ] F-5: backup import says when it turns on Human-made only
-- [ ] F-6: timeout and redirect rule for label requests
-- [ ] F-7: clear the list of checked videos
+- [ ] F-2 (owner): protect `main`. The release zip built in CI is in #15
+- [ ] F-3: focus bar ignores clicks made by scripts (#11)
+- [ ] F-4: AI label marker that a title cannot match (#16); still needs a look at a live labelled page
+- [ ] F-5: backup import says when it turns on Human-made only (#12)
+- [ ] F-6: timeout and redirect rule for label requests (#13), and bot checks count as a refusal (#17)
+- [ ] F-7: clear the list of checked videos (#14)
 
 ## Known limitations
 
