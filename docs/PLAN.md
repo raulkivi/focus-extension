@@ -1,6 +1,6 @@
 # Plan
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 ## Decisions (agreed with the user)
 
@@ -36,6 +36,19 @@
 - [x] Popup and options show storage write errors (for example sync quota) instead of failing silently
 - [x] CI workflow: unit tests, build and e2e smoke test on every PR
 - [x] e2e launches full Chromium (`channel: 'chromium'`); the default headless shell cannot load extensions
+
+### Threat model findings
+
+Details, fixes and first tests: [threat-model.md](threat-model.md).
+
+- [x] Threat model of version 0.2.1
+- [ ] F-1 (owner): enable private vulnerability reporting on GitHub
+- [ ] F-2 (owner): protect `main`; then build the release zip in CI
+- [ ] F-3: focus bar ignores clicks made by scripts
+- [ ] F-4: AI label marker that a title cannot match; needs a live check
+- [ ] F-5: backup import says when it turns on Human-made only
+- [ ] F-6: timeout and redirect rule for label requests
+- [ ] F-7: clear the list of checked videos
 
 ## Known limitations
 
