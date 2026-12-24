@@ -1,6 +1,6 @@
 # Human-made only topics: plan
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 Status: done (HO-1 to HO-9). Decisions confirmed by the owner on 2026-12-23.
 
@@ -90,6 +90,6 @@ Order: HO-1, HO-2, HO-3, HO-5 together → HO-4 → HO-6 → HO-7 → HO-8, HO-9
 |---|---|
 | YouTube rewords the label | The filter silently stops hiding. HO-9 makes `check:live` notice; markers are in one file. |
 | Unlabelled AI videos | Not detectable. The options text says "videos that YouTube labels". |
-| Many requests look automated | Two at a time, at most 60 queued, stop after three failures in a row or an HTTP 429 or 403. Cached answers are not asked again. |
+| Many requests look automated | Two at a time, at most 60 queued, stop after three failures in a row, an HTTP 429 or 403, or a bot check. Cached answers are not asked again. |
 | Labelled videos of an always-shown channel | Stay, by the rule order. |
 | Shorts tiles without a watch link | No video id, so no check; the Shorts switch handles them. |

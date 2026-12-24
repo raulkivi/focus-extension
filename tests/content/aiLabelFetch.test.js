@@ -50,6 +50,32 @@ describe('createLabelFetcher', () => {
     await expect(fetchLabel(ID)).resolves.toBe(false);
   });
 
+  it.each([
+    ['typographic', '\u2019'],
+    ['plain', "'"],
+  ])('rejects with unavailable === true on a bot check with a %s apostrophe', async (_name, apostrophe) => {
+    const fetchLabel = createLabelFetcher({ fetch: fakeFetch({ body: yt.botCheckPageText({ apostrophe }) }) });
+    const error = await fetchLabel(ID).catch((e) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error.message).toBe('YouTube answered with a bot check');
+    expect(error.unavailable).toBe(true);
+  });
+
+  it('resolves false for an age-restricted page without a label', async () => {
+    const fetchLabel = createLabelFetcher({ fetch: fakeFetch({ body: yt.ageRestrictedPageText() }) });
+    await expect(fetchLabel(ID)).resolves.toBe(false);
+  });
+
+  it('resolves true for a labelled page that also has the bot check', async () => {
+    const body = `${yt.botCheckPageText()}, ${yt.watchPageText({ labelled: true })}`;
+    await expect(createLabelFetcher({ fetch: fakeFetch({ body }) })(ID)).resolves.toBe(true);
+  });
+
+  it('resolves false when a title copies the bot check with escaped quotes', async () => {
+    const fetchLabel = createLabelFetcher({ fetch: fakeFetch({ body: yt.hostileBotCheckPageText() }) });
+    await expect(fetchLabel(ID)).resolves.toBe(false);
+  });
+
   it.each([404, 500])('rejects with unavailable === false on HTTP %i', async (status) => {
     const fetchLabel = createLabelFetcher({ fetch: fakeFetch({ status, body: yt.watchPageText() }) });
     const error = await fetchLabel(ID).catch((e) => e);
@@ -96,6 +122,11 @@ describe('createLabelFetcher', () => {
     const fetchLabel = createLabelFetcher({ fetch, markers: ['custom "marker"'], language: 'fr' });
     await expect(fetchLabel(ID)).resolves.toBe(true);
     expect(fetch.mock.calls[0][1].headers).toEqual({ 'Accept-Language': 'fr' });
+  });
+
+  it('uses the bot-check markers it is given', async () => {
+    const fetchLabel = createLabelFetcher({ fetch: fakeFetch({ body: 'custom check' }), botCheckMarkers: ['custom check'] });
+    await expect(fetchLabel(ID)).rejects.toMatchObject({ unavailable: true });
   });
 
   it('defaults to the shipped markers and language', () => {

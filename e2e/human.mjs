@@ -1,6 +1,6 @@
 // Human-made only topics: a video that YouTube labels as made with AI is hidden, against mock watch pages.
 import * as yt from '../tests/fixtures/youtube.js';
-import { visible } from './harness.mjs';
+import { RUST, visible } from './harness.mjs';
 
 const HIDDEN = 'data-youtube-focus-hidden';
 const LABEL = 'data-youtube-focus-label';
@@ -102,6 +102,40 @@ export async function run(h) {
   await options.close();
   await page.close();
   await h.context.clearCookies({ name: 'SID' });
+  await botCheck(h);
   await h.clearLocal();
   await h.setSettings();
+}
+
+/** YouTube answers every label request with a bot check: the extension stops asking and stores no answer. */
+async function botCheck(h) {
+  await h.clearLocal();
+  await h.setSettings({ topics: [{ ...RUST, humanOnly: true }] });
+  const ids = ['D', 'E', 'F', 'G', 'H'].map((letter) => letter.repeat(11));
+  const item = (id) => yt.richItem(`Rust ${id[0]}`, 'Some Channel', `/watch?v=${id}`);
+  const feed = `<html><head></head><body>${yt.homePage(ids.map(item).join(''))}</body></html>`;
+
+  const asked = [];
+  const page = await h.context.newPage();
+  page.on('pageerror', (e) => h.check(`bot check page error: ${e.message}`, false));
+  await page.route('https://www.youtube.com/**', (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname !== '/watch') return route.fulfill({ contentType: 'text/html', body: feed });
+    asked.push(url.searchParams.get('v'));
+    return route.fulfill({ contentType: 'text/html; charset=utf-8', body: yt.botCheckPageText() });
+  });
+  await page.goto('https://www.youtube.com/');
+  await eventually(() => asked.length >= 2);
+  await settle(page);
+  // Two requests run at a time, so both are out before the first answer arrives.
+  h.check(`bot check: only the first two videos are requested (${asked.map((id) => id[0]).join('')})`, asked.length === 2);
+
+  // A new tile causes a rescan, which must not start the requests again.
+  await page.locator('ytd-rich-item-renderer').last().evaluate((el, html) => el.insertAdjacentHTML('afterend', html), item('I'.repeat(11)));
+  await page.waitForTimeout(2500); // longer than the 1 s pause before answers are saved
+  h.check('bot check: a new video is not requested either', asked.length === 2);
+  h.check('bot check: all videos stay visible', (await visible(page, 'ytd-rich-item-renderer')) === ids.length + 1);
+  const stored = (await h.getLocal('aiLabels')) ?? {};
+  h.check(`bot check: no answer is stored (${JSON.stringify(stored)})`, Object.keys(stored).length === 0);
+  await page.close();
 }
