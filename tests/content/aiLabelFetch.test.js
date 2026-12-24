@@ -50,6 +50,26 @@ describe('createLabelFetcher', () => {
     await expect(fetchLabel(ID)).resolves.toBe(false);
   });
 
+  it('resolves false when a suggested video is titled exactly like the label', async () => {
+    const fetchLabel = createLabelFetcher({ fetch: fakeFetch({ body: yt.suggestingWatchPageText('Made with AI') }) });
+    await expect(fetchLabel(ID)).resolves.toBe(false);
+  });
+
+  it('resolves false when the description is exactly the label', async () => {
+    const fetchLabel = createLabelFetcher({ fetch: fakeFetch({ body: yt.describedWatchPageText('Made with AI') }) });
+    await expect(fetchLabel(ID)).resolves.toBe(false);
+  });
+
+  it('resolves true when only the description panel row carries the label', async () => {
+    const fetchLabel = createLabelFetcher({ fetch: fakeFetch({ body: yt.rowOnlyWatchPageText() }) });
+    await expect(fetchLabel(ID)).resolves.toBe(true);
+  });
+
+  it('resolves true when only the badge carries the label', async () => {
+    const fetchLabel = createLabelFetcher({ fetch: fakeFetch({ body: yt.badgeOnlyWatchPageText() }) });
+    await expect(fetchLabel(ID)).resolves.toBe(true);
+  });
+
   it.each([404, 500])('rejects with unavailable === false on HTTP %i', async (status) => {
     const fetchLabel = createLabelFetcher({ fetch: fakeFetch({ status, body: yt.watchPageText() }) });
     const error = await fetchLabel(ID).catch((e) => e);
