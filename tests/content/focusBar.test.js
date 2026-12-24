@@ -8,10 +8,11 @@ const on = {
 };
 const paused = { ...on, mode: 'paused', title: 'Focus paused', resumeLabel: 'Back on in 9 min' };
 
-function setup() {
+// jsdom's clicks are never trusted, so by default the tests count every click as the user's.
+function setup(options = { isUserEvent: () => true }) {
   document.body.replaceChildren();
   const cb = { onReveal: vi.fn(), onPause: vi.fn(), onResume: vi.fn(), onDismiss: vi.fn() };
-  const bar = new FocusBar(document, cb);
+  const bar = new FocusBar(document, cb, options);
   const host = () => document.querySelector('[data-youtube-focus-bar]');
   const root = () => host()?.shadowRoot ?? null;
   const shown = () => Boolean(host()) && !host().hidden;
@@ -137,5 +138,32 @@ describe('FocusBar', () => {
     c.bar.render({ ...on, count: 3, revealed: true });
     c.bar.render(paused);
     expect(light.takeRecords()).toHaveLength(0);
+  });
+
+  // YouTube's scripts can reach the buttons; without this they could pause focus on every synced device.
+  describe('clicks made by a script', () => {
+    beforeEach(() => { c = setup({}); });
+
+    it.each([
+      ['reveal', on, 'Show them'],
+      ['pause', on, 'Pause 15 min'],
+      ['resume', paused, 'Resume focus'],
+      ['dismiss', on, '×'],
+    ])('are ignored by the %s button', (_name, view, label) => {
+      c.bar.render(view);
+      c.button(label).click();
+      c.button(label).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      for (const callback of Object.values(c.cb)) expect(callback).not.toHaveBeenCalled();
+      expect(c.shown()).toBe(true);
+    });
+  });
+
+  it('asks isUserEvent about the click itself', () => {
+    const isUserEvent = vi.fn(() => false);
+    c = setup({ isUserEvent });
+    c.bar.render(on);
+    c.button('Pause 15 min').click();
+    expect(isUserEvent).toHaveBeenCalledWith(expect.objectContaining({ type: 'click' }));
+    expect(c.cb.onPause).not.toHaveBeenCalled();
   });
 });
