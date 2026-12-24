@@ -1,6 +1,6 @@
 # Focus
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 A Chrome extension (Manifest V3) that keeps your YouTube recommendations on topic. You define
 **focus topics** (for example *Rust* with keywords `cargo, tokio`), and the extension hides every
@@ -151,7 +151,8 @@ npm run build            # produces dist/
 3. The welcome page opens. Pick your topics and click **Start focusing**. Open the options later from the gear in the popup.
 4. Open or refresh YouTube.
 
-`npm run zip` creates `youtube-focus.zip` for the Chrome Web Store.
+`npm run zip` packs `dist/` into `youtube-focus.zip`. The package for the Chrome Web Store is built in CI from a version
+tag: see [Releasing](CONTRIBUTING.md#releasing).
 
 ## Development
 

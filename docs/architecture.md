@@ -1,6 +1,6 @@
 # Architecture
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 ## Overview
 
@@ -150,6 +150,22 @@ when the watch page's own channel is unreadable, or when a video link in the sur
 The same run asks about three videos known to carry YouTube's AI label, through the extension's own `createLabelFetcher`
 (`checkAiLabel` in `scripts/livePages.js`). `ai-label` is `broken` when at least two of them could be read and none
 shows a marker, which means YouTube reworded the label; a removed sample video only makes it `inconclusive`.
+
+### Release build
+
+Pushing a tag such as `v0.3.0` starts `.github/workflows/release.yml`, so the store package comes from a tagged commit and
+not from someone's computer:
+
+1. `checks` runs all of `ci.yml`.
+2. `package` stops unless the tag is on `main`. It builds, and `scripts/release.mjs` writes the zip, its SHA-256 checksum
+   and the notes. `scripts/releaseInfo.js` stops the release unless the tag equals the version in `package.json`,
+   `package-lock.json` and the built manifest, and `CHANGELOG.md` has a section for it.
+3. `publish` checks the checksum and creates a **draft** release. It is the only job with write access, and it runs no
+   code from npm or the repository.
+
+`scripts/zipDir.js` always starts a new archive and fixes names, dates and modes, so building the same tag again gives the
+same bytes with the same `zip` program. The npm cache is off in `package`. The owner publishes the draft and uploads the
+zip to the Chrome Web Store by hand, so GitHub holds no store credentials. `tests/workflows.test.js` guards these rules.
 
 ## AI fallback (optional)
 

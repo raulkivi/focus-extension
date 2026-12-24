@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 Text to paste into the Developer Dashboard, and what the owner has to decide and do. `tests/store.test.js` checks this
 file against `static/manifest.json`, so change both together.
@@ -218,6 +218,8 @@ item is published.
 - [x] Upload the zip in the Developer Dashboard: `youtube-focus-0.2.1.zip` from the
       [0.2.1 release](https://github.com/raulkivi/focus-extension/releases/tag/v0.2.1), which is byte-identical to
       `npm run zip` on that tag. It holds 15 files, with `manifest.json` at the top level.
+      From the next version on, upload the zip that CI attaches to the release: see
+      [Releasing](../../CONTRIBUTING.md#releasing).
 - [x] Paste the texts above, upload the images, and use the repository's issues page as the support link.
 - [x] Choose **Public** on the Distribution tab (the owner's decision). Unlisted, which only people with the link can
       open, goes through the same review and stays an option for a trial.
