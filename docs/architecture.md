@@ -1,6 +1,6 @@
 # Architecture
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 ## Overview
 
@@ -26,7 +26,7 @@ script keeps in `chrome.storage.local`.
 | Core domain | `src/core/text.js`, `id.js`, `topics.js`, `channels.js` (channel allow/block entries), `channelRules.js`, `focusPolicy.js` (`FocusPolicy`: channel rules, then topics), `matcher.js`, `topicOps.js`, `badge.js`, `pause.js`, `explain.js`, `packs.js`, `backup.js`, `welcome.js` (welcome-page picks → settings), `videoLabel.js` (decision → label text), and for the AI fallback `aiFallback.js` (cache and queue per tab), `classifyPort.js`, `topicClassifier.js` (sessions), `aiPrompt.js`, `aiModel.js`, and for human-only topics `aiLabels.js` (`AiLabels`: queue per tab), `labelCache.js` (`LabelCache`: expiry, cap, merge between tabs) | No (pure) | unit |
 | Persistence | `src/core/settings.js` (`SettingsStore`; fields `enabled`, `surfaces`, `topics`, `pausedUntil`, `pauseLength`, `focusBar`, `dimHidden`, `videoLabels`, `aiFallback`, and `channels` under its own storage key because of the 8 KB item limit), `chromeStorage.js` (adapters `chromeSyncStorage`, `chromeLocalStorage`) | Adapter only | unit (in-memory fake) |
 | Content logic | `src/content/page.js`, `selectors.js`, `extractor.js`, `handle.js`, `pageChannel.js` (channel of the video being watched), `hider.js`, `labeler.js` (`AttributeLabeler`), `feedFilter.js`, `session.js` (`FocusSession`), `focusBar.js` (`FocusBar`, shadow root), `debounce.js`, `aiLabelFetch.js` (`createLabelFetcher`; `fetch` is injected) | DOM only | unit (jsdom + fixtures) |
-| UI helpers | `src/ui/errors.js` (`reportingErrors`), `src/ui/components.js` (`switchButton`, `chip`, `card`, `sectionTitle`), `src/popup/model.js` (`popupModel`: popup and focus-bar mode and copy), `src/ui/titleVerdict.js` (Test a video title copy), `src/ui/modelSetup.js` (AI model state and download) | No | unit |
+| UI helpers | `src/ui/errors.js` (`reportingErrors`), `src/ui/components.js` (`switchButton`, `chip`, `card`, `sectionTitle`), `src/popup/model.js` (`popupModel`: popup and focus-bar mode and copy), `src/ui/titleVerdict.js` (Test a video title copy), `src/ui/importReport.js` (backup import result), `src/ui/modelSetup.js` (AI model state and download) | No | unit |
 | Wiring / UI | `src/content/index.js`, `src/background/index.js`, `src/popup/index.js`, `src/options/`, `src/welcome/`, `src/ui/dom.js` | Yes | e2e (`e2e/smoke.mjs` loads the area files in `e2e/`) |
 
 ## Security
@@ -46,6 +46,8 @@ script keeps in `chrome.storage.local`.
 - Message payloads are validated: `badgeText` accepts only positive integers for the badge.
 - Popup and options wrap storage writes in `reportingErrors`, so a `chrome.storage.sync` quota error is shown,
   not lost as an unhandled rejection.
+- A backup file can come from someone else, so its contents are sanitized, and the import result says how many added topics
+  are Human-made only (which sends requests to YouTube) and how many added channels are always hidden.
 - Accepted risk: YouTube's own scripts can see the hide attribute and the injected `<style>`, so the site could
   detect or undo the filtering. With video labels on, they can also read the names of matching topics.
 - CI (`.github/workflows/ci.yml`) runs unit tests, the build and the e2e smoke test on every PR, with read-only token permissions

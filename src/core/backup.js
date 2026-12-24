@@ -16,7 +16,10 @@ export function exportBackup(settings) {
   return JSON.stringify({ app: BACKUP_APP, version: BACKUP_VERSION, topics, channels }, null, 2);
 }
 
-/** Import a backup into existing settings: fresh ids; topics and channels already present are skipped. */
+/**
+ * Import a backup into existing settings: fresh ids; topics and channels already present are skipped.
+ * `humanOnlyTopics` and `hiddenChannels` count, among the added ones, those with effects the user should hear about.
+ */
 export function importBackup(settings, text) {
   const backup = parseBackup(text);
   const topics = importTopics(settings, backup.topics);
@@ -25,6 +28,8 @@ export function importBackup(settings, text) {
     settings: channels.settings,
     added: topics.added + channels.added,
     skipped: topics.skipped + channels.skipped,
+    humanOnlyTopics: topics.humanOnly,
+    hiddenChannels: channels.hidden,
   };
 }
 
@@ -36,6 +41,7 @@ function importChannels(settings, value) {
     settings: fresh.reduce((s, { name, handle, rule }) => addChannel(s, { name, handle, rule }), settings),
     added: fresh.length,
     skipped: candidates.length - fresh.length,
+    hidden: fresh.filter((c) => c.rule === 'block').length,
   };
 }
 
@@ -57,7 +63,12 @@ function importTopics(settings, value) {
       humanOnly: candidate.humanOnly,
     }));
   }
-  return { settings: { ...settings, topics: [...existing, ...added] }, added: added.length, skipped };
+  return {
+    settings: { ...settings, topics: [...existing, ...added] },
+    added: added.length,
+    skipped,
+    humanOnly: added.filter((t) => t.humanOnly).length,
+  };
 }
 
 function parseBackup(text) {

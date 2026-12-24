@@ -1,10 +1,15 @@
 # Changelog
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Security
+
+- Importing a backup now says how many imported topics are Human-made only, which sends requests to YouTube, and how many
+  imported channels are always hidden.
 
 ## [0.2.1] - 2026-12-23
 
