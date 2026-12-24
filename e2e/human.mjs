@@ -33,6 +33,8 @@ export async function run(h) {
 
   const requests = []; // the label requests: { id, headers }
   let pageCookie;
+  let redirecting = false; // whether the broken video sends the request on to another site
+  const elsewhere = []; // requests to that site
   const page = await h.context.newPage();
   page.on('pageerror', (e) => h.check(`human-only feed page error: ${e.message}`, false));
   await page.route('https://www.youtube.com/**', async (route) => {
@@ -44,9 +46,12 @@ export async function run(h) {
       return route.fulfill({ contentType: 'text/html', body: FEED });
     }
     requests.push({ id, headers });
+    if (id === BROKEN && redirecting) return route.fulfill({ status: 302, headers: { location: 'https://elsewhere.example/' } });
     if (id === BROKEN) return route.fulfill({ status: 500, body: 'broken' });
     return route.fulfill({ contentType: 'text/html', body: yt.watchPageText({ labelled: id === AI }) });
   });
+
+  page.on('request', (request) => { if (new URL(request.url()).host === 'elsewhere.example') elsewhere.push(request.url()); });
 
   const tile = (id) => page.locator(`ytd-rich-item-renderer:has(a[href$="${id}"])`);
   const isHidden = async (id) => (await tile(id).getAttribute(HIDDEN)) !== null;
@@ -86,10 +91,13 @@ export async function run(h) {
   h.check('human-only: a failed request is not stored', !(BROKEN in cache));
 
   requests.length = 0;
+  redirecting = true;
   await page.reload();
   h.check('after a reload the labelled video is hidden again', await eventually(async () => asked(BROKEN) > 0 && await onlyAiHidden()));
   await settle(page);
   h.check('after a reload no stored video is requested again', asked(AI) === 0 && asked(HUMAN) === 0);
+
+  h.check('human-only: a redirect to another site is not followed', asked(BROKEN) === 1 && elsewhere.length === 0);
 
   await options.check('input[name=videoLabels]');
   await page.waitForSelector(`[${LABEL}="Labelled AI"]`, { state: 'attached' });
