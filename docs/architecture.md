@@ -1,6 +1,6 @@
 # Architecture
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 ## Overview
 
@@ -23,7 +23,7 @@ script keeps in `chrome.storage.local`.
 
 | Layer | Files | Depends on Chrome/DOM? | Tested by |
 |-------|-------|------------------------|-----------|
-| Core domain | `src/core/text.js`, `id.js`, `topics.js`, `channels.js` (channel allow/block entries), `channelRules.js`, `focusPolicy.js` (`FocusPolicy`: channel rules, then topics), `matcher.js`, `topicOps.js`, `badge.js`, `pause.js`, `explain.js`, `packs.js`, `backup.js`, `welcome.js` (welcome-page picks → settings), `videoLabel.js` (decision → label text), and for the AI fallback `aiFallback.js` (cache and queue per tab), `classifyPort.js`, `topicClassifier.js` (sessions), `aiPrompt.js`, `aiModel.js`, and for human-only topics `aiLabels.js` (`AiLabels`: queue per tab), `labelCache.js` (`LabelCache`: expiry, cap, merge between tabs) | No (pure) | unit |
+| Core domain | `src/core/text.js`, `id.js`, `topics.js`, `channels.js` (channel allow/block entries), `channelRules.js`, `focusPolicy.js` (`FocusPolicy`: channel rules, then topics), `matcher.js`, `topicOps.js`, `badge.js`, `pause.js`, `explain.js`, `packs.js`, `backup.js`, `welcome.js` (welcome-page picks → settings), `videoLabel.js` (decision → label text), and for the AI fallback `aiFallback.js` (cache and queue per tab), `classifyPort.js`, `topicClassifier.js` (sessions), `aiPrompt.js`, `aiModel.js`, and for human-only topics `aiLabels.js` (`AiLabels`: queue per tab), `labelCache.js` (`LabelCache`: expiry, cap, merge between tabs), `labelRetention.js` (when the cache is deleted) | No (pure) | unit |
 | Persistence | `src/core/settings.js` (`SettingsStore`; fields `enabled`, `surfaces`, `topics`, `pausedUntil`, `pauseLength`, `focusBar`, `dimHidden`, `videoLabels`, `aiFallback`, and `channels` under its own storage key because of the 8 KB item limit), `chromeStorage.js` (adapters `chromeSyncStorage`, `chromeLocalStorage`) | Adapter only | unit (in-memory fake) |
 | Content logic | `src/content/page.js`, `selectors.js`, `extractor.js`, `handle.js`, `pageChannel.js` (channel of the video being watched), `hider.js`, `labeler.js` (`AttributeLabeler`), `feedFilter.js`, `session.js` (`FocusSession`), `focusBar.js` (`FocusBar`, shadow root), `debounce.js`, `aiLabelFetch.js` (`createLabelFetcher`; `fetch` is injected) | DOM only | unit (jsdom + fixtures) |
 | UI helpers | `src/ui/errors.js` (`reportingErrors`), `src/ui/components.js` (`switchButton`, `chip`, `card`, `sectionTitle`), `src/popup/model.js` (`popupModel`: popup and focus-bar mode and copy), `src/ui/titleVerdict.js` (Test a video title copy), `src/ui/modelSetup.js` (AI model state and download) | No | unit |
@@ -63,7 +63,7 @@ script keeps in `chrome.storage.local`.
     `{ ruleFor(video), hasBlocks }`
   - fallback (used by `FocusPolicy` after a keyword miss): `{ topicFor(video) → topic id or null }`
   - labels (used by `FocusPolicy` after a topic match): `{ isLabelled(video) → true, false or null }`
-  - label cache (used by `AiLabels`): `{ get, set }`
+  - label cache (used by `AiLabels`): `{ get, set }`; `clearUnusedLabels` needs only `{ clear }`
   - hider: `{ hide, show, hiddenElements }`
   - labeler: `{ apply(root, labels) }`, with `labels` a Map of element to text
   - storage: `{ get, set, onChanged }`
@@ -173,6 +173,10 @@ means "no topic", so the feed behaves as without the AI. Details and limits: [ai
    all asking until the feature is turned off and on or the page reloads.
 6. Pause, the master switch or no active human-only topic aborts the running requests and empties the queue. An in-app
    navigation empties the queue only.
+
+7. When no topic is human-only any more, `clearUnusedLabels` deletes the cache. Every open tab does so, since each holds a
+   copy in memory, and the background worker covers a change made without a YouTube tab. A load or save under way when
+   the cache is cleared stops, so it cannot bring entries back. A human-only topic that is only switched off keeps it.
 
 The cache holds at most 3,000 videos; "labelled" lasts 90 days and "not labelled" 7. Decisions and live findings:
 [human-only.md](human-only.md).

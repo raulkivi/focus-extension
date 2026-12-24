@@ -5,6 +5,7 @@ import { createFocusPolicy } from '../core/focusPolicy.js';
 import { AiFallback } from '../core/aiFallback.js';
 import { AiLabels } from '../core/aiLabels.js';
 import { LabelCache } from '../core/labelCache.js';
+import { clearUnusedLabels } from '../core/labelRetention.js';
 import { createLabelFetcher } from './aiLabelFetch.js';
 import { CLASSIFY_PORT, classifyOverPort } from '../core/classifyPort.js';
 import { FeedFilter } from './feedFilter.js';
@@ -115,9 +116,11 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
   await labelCache.load();
   latestSettings = await store.load();
   run();
+  clearUnusedLabels(latestSettings, labelCache);
   store.subscribe((settings) => {
     latestSettings = settings;
-    run();
+    run(); // first, because it cancels the requests that would still add answers
+    clearUnusedLabels(settings, labelCache);
   });
   new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
   // YouTube is a single-page app; this fires after each in-app navigation.

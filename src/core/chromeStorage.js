@@ -21,5 +21,6 @@ export function chromeLocalStorage(chromeApi = globalThis.chrome) {
   return {
     get: (key) => area.get(key),
     set: (obj) => area.set(obj),
+    remove: (key) => area.remove(key),
   };
 }

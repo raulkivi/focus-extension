@@ -38,6 +38,7 @@ export class LabelCache {
   #entries = new Map(); // video id → { flag, day }, in insertion order
   #changes = 0; // answers recorded by set
   #saved = 0; // value of #changes covered by the last successful save
+  #clears = 0; // tells a load or save under way that its data was cleared meanwhile
 
   constructor({ storage, now, maxEntries = 3000, labelledDays = 90, unlabelledDays = 7 }) {
     assertRange('maxEntries', maxEntries, 100000);
@@ -67,12 +68,14 @@ export class LabelCache {
   async load() {
     const today = this.#today();
     if (today === null) return;
+    const clears = this.#clears;
     let result;
     try {
       result = await this.#storage.get(LABEL_CACHE_KEY);
     } catch {
       return;
     }
+    if (clears !== this.#clears) return;
     const stored = isPlainObject(result) ? result[LABEL_CACHE_KEY] : undefined;
     if (!isPlainObject(stored)) return;
     for (const [id, value] of Object.entries(stored)) {
@@ -107,17 +110,32 @@ export class LabelCache {
     this.#changes += 1;
   }
 
+  /**
+   * Forget every answer, in memory and in storage. Never rejects.
+   * Each tab that holds a cache must call it, or its next save would write its own answers back.
+   */
+  async clear() {
+    this.#clears += 1;
+    this.#entries = new Map();
+    this.#saved = this.#changes;
+    try {
+      await this.#storage.remove(LABEL_CACHE_KEY);
+    } catch { /* the next YouTube page or settings change tries again */ }
+  }
+
   /** Write memory to storage, merged with whatever other tabs saved meanwhile. Never rejects. */
   async save() {
     if (this.#changes === this.#saved) return; // nothing changed since the last successful save: do not touch storage at all
     const today = this.#today();
     if (today === null) return; // the clock broke after the checks: there is no safe day to write
+    const clears = this.#clears;
     let result;
     try {
       result = await this.#storage.get(LABEL_CACHE_KEY);
     } catch {
       return; // the changed mark stays, so a later save tries again
     }
+    if (clears !== this.#clears) return;
     const stored = isPlainObject(result) ? result[LABEL_CACHE_KEY] : undefined;
     // Answers keep arriving while the write is under way; the snapshot tells them apart afterwards.
     const snapshot = new Map(this.#entries);
@@ -151,6 +169,7 @@ export class LabelCache {
     } catch {
       return; // the changed mark stays, so a later save tries again
     }
+    if (clears !== this.#clears) return; // clear() removes what was just written
     const next = new Map(survivors.map(({ id, entry }) => [id, entry]));
     for (const [id, entry] of this.#entries) if (snapshot.get(id) !== entry) next.set(id, entry);
     this.#entries = next;

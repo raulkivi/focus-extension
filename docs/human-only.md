@@ -1,6 +1,6 @@
 # Human-made only topics: plan
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 Status: done (HO-1 to HO-9). Decisions confirmed by the owner on 2026-12-23.
 
@@ -64,7 +64,7 @@ FeedFilter ──> FocusPolicy.decide(video)
 ```
 
 The cache holds at most 3,000 videos. "Labelled" is kept for 90 days and "not labelled" for 7, because YouTube can add
-a label later.
+a label later. The cache is deleted when no topic is human-only any more.
 
 ## Tasks
 
