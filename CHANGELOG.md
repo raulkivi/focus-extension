@@ -6,12 +6,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Fixed
-
-- A channel is no longer listed twice when its handle becomes known after another entry already has it. A backup with such a list
-  could not be imported.
-- Importing a backup with junk among a topic's keywords skips the junk instead of failing.
-
 ## [0.2.2] - 2026-12-30
 
 ### Changed
@@ -25,6 +19,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A request for the AI label that never ends is stopped after 20 seconds, so it no longer blocks later checks.
 - **Human-made only**: when YouTube answers with a bot check, the extension stops asking and no longer stores the video
   as "not labelled" for 7 days.
+- A channel is no longer listed twice when its handle becomes known after another entry already has it. A backup with such a list
+  could not be imported.
+- Importing a backup with junk among a topic's keywords skips the junk instead of failing.
 
 ### Security
 
