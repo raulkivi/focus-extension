@@ -48,7 +48,9 @@ export async function run(h) {
     requests.push({ id, headers });
     if (id === BROKEN && redirecting) return route.fulfill({ status: 302, headers: { location: 'https://elsewhere.example/' } });
     if (id === BROKEN) return route.fulfill({ status: 500, body: 'broken' });
-    return route.fulfill({ contentType: 'text/html', body: yt.watchPageText({ labelled: id === AI }) });
+    // The human-made video's page suggests a video titled like the label, which must not count as the label.
+    const body = id === AI ? yt.watchPageText() : yt.suggestingWatchPageText('Made with AI');
+    return route.fulfill({ contentType: 'text/html', body });
   });
 
   page.on('request', (request) => { if (new URL(request.url()).host === 'elsewhere.example') elsewhere.push(request.url()); });
@@ -74,6 +76,8 @@ export async function run(h) {
     await eventually(async () => asked(BROKEN) > 0 && await onlyAiHidden()));
   await settle(page);
   h.check('human-only: the other two are visible', (await shown()) === 2);
+  h.check('human-only: a video whose page suggests one titled "Made with AI" stays visible',
+    asked(HUMAN) === 1 && await tile(HUMAN).isVisible());
   h.check(`human-only: each video is requested once (${requests.map((r) => r.id[0]).join('')})`,
     requests.length === 3 && IDS.every((id) => asked(id) === 1));
   h.check('human-only: the page itself sends the cookie', Boolean(pageCookie?.includes('SID=')));

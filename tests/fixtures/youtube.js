@@ -109,6 +109,18 @@ export const watchPageText = ({ labelled = true, title = 'Sample video' } = {}) 
   ? `${watchTitleRenderer(title, aiBadge('AI', 'AI: Content was made with AI'))}, ${madeWithAiRow('Made with AI')}`
   : `${watchTitleRenderer(title, '')}, "description":{"simpleText":"No label here"}`;
 
+/** A labelled page with only one of the two places that show the label. */
+export const badgeOnlyWatchPageText = () => watchTitleRenderer('Sample video', aiBadge('AI', 'AI: Content was made with AI'));
+export const rowOnlyWatchPageText = () => `${watchTitleRenderer('Sample video', '')}, ${madeWithAiRow('Made with AI')}`;
+
+/** An unlabelled page that suggests a video with the given title: the title stands alone under `content`. */
+export const suggestingWatchPageText = (title) =>
+  `${watchPageText({ labelled: false })}, "lockupMetadataViewModel":{"title":{"content":"${title}"}}`;
+
+/** An unlabelled page with the given description, which also stands alone under `content`. */
+export const describedWatchPageText = (description) =>
+  `${watchTitleRenderer('Sample video', '')}, "attributedDescriptionBodyText":{"content":"${description}"}`;
+
 /** The same labelled page in French: YouTube localises the text, so the English request is what the filter relies on. */
 export const frenchWatchPageText = () =>
   `${watchTitleRenderer('Vidéo', aiBadge('IA', "IA : le contenu a été créé avec l'IA"))}, ${madeWithAiRow("Créé avec l'IA")}`;

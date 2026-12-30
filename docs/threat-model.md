@@ -19,7 +19,7 @@ findings, none rated high. A fix in a pull request counts only once it is merged
 | [F-1](#f-1-private-vulnerability-reporting-is-off) | `SECURITY.md` sent reporters to a form that was switched off | Medium | Fixed: private reporting is on |
 | [F-2](#f-2-one-account-can-change-main-and-publish) | `main` was unprotected, and one person holds the whole release path | Medium | Mostly fixed: `main` is protected and [#15](https://github.com/raulkivi/focus-extension/pull/15) builds releases in CI. No rule for `v*` tags yet |
 | [F-3](#f-3-youtubes-page-can-pause-focus-on-every-device) | Scripts in YouTube's page can press the focus bar's buttons, which changes synced settings | Medium | Fixed in [#11](https://github.com/raulkivi/focus-extension/pull/11), not released yet |
-| [F-4](#f-4-a-video-titled-made-with-ai-can-fake-the-ai-label) | Text that is exactly `Made with AI` can fake the AI label | Medium | Fix in [#16](https://github.com/raulkivi/focus-extension/pull/16) |
+| [F-4](#f-4-a-video-titled-made-with-ai-can-fake-the-ai-label) | Text that is exactly `Made with AI` can fake the AI label | Medium | Fixed in [#16](https://github.com/raulkivi/focus-extension/pull/16), not released yet |
 | [F-5](#f-5-importing-a-backup-can-turn-on-network-requests) | Importing a backup can turn on Human-made only, and its requests, without saying so | Low | Fixed in [#12](https://github.com/raulkivi/focus-extension/pull/12), not released yet |
 | [F-6](#f-6-label-requests-have-no-timeout-size-limit-or-redirect-rule) | Label requests have no timeout, size limit or redirect rule | Low | Fixed in [#13](https://github.com/raulkivi/focus-extension/pull/13), not released yet; bot check fixed in [#17](https://github.com/raulkivi/focus-extension/pull/17), not released yet |
 | [F-7](#f-7-the-list-of-checked-videos-outlives-the-feature) | The list of checked videos stays after the feature is turned off | Low | Fix in [#14](https://github.com/raulkivi/focus-extension/pull/14) |
@@ -106,7 +106,7 @@ transactions, and Git and the store dashboard record releases.
 
 | Id | Type | Threat | Existing control | Rating | Status |
 |---|---|---|---|---|---|
-| T-8 | S | Text in the watch page fakes the AI label, so a human-made video is hidden | Markers contain unescaped quotes, which stops only text that itself contains quotes | Medium / Medium → Medium | **F-4** |
+| T-8 | S | Text in the watch page fakes the AI label, so a human-made video is hidden | Markers contain unescaped quotes, which stops only text that itself contains quotes | Medium / Medium → Medium | **F-4**, fixed |
 | T-9 | I | YouTube links the requests to the user, and learns which videos match the topics | No cookies, no referrer. The IP address and timing remain, so the signed-in page load can still be correlated | Medium / Low → Low | Accepted, disclosed |
 | T-10 | T | A crafted link makes the extension request another address | The id must match `^[\w-]{11}$`; the path is fixed | Low / Medium → Low | Mitigated |
 | T-11 | D | A slow or huge answer blocks the label check | Two at a time; stops after failures. A request that never ends is not a failure | Low / Low → Low | **F-6**, fixed |

@@ -44,6 +44,7 @@
   - [ ] Owner: run `npm run check:live` from a normal connection. The bot check left the AI label itself unconfirmed.
 - [x] Backup import says when it added Human-made only topics or always-hidden channels
 - [x] A YouTube bot check stops the AI label requests and is not stored as "not labelled"
+- [x] A title or description that is exactly "Made with AI" no longer counts as the AI label (new marker not rechecked live)
 
 ### Threat model findings
 
@@ -55,7 +56,7 @@ Details, fixes and first tests: [threat-model.md](threat-model.md).
 - [x] F-2: build the release zip in CI (#15)
 - [ ] F-2 (owner): add a rule for `v*` tags
 - [x] F-3: focus bar ignores clicks made by scripts (#11)
-- [ ] F-4: AI label marker that a title cannot match (#16); still needs a look at a live labelled page
+- [x] F-4: AI label marker that a title cannot match (#16); still needs a look at a live labelled page
 - [x] F-5: backup import says when it turns on Human-made only (#12)
 - [x] F-6: timeout and redirect rule for label requests (#13)
 - [x] F-6: bot checks count as a refusal (#17)
