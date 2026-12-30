@@ -9,6 +9,7 @@ import { switchButton, chip, undoRow } from '../ui/components.js';
 import { TopicUndo } from '../ui/topicUndo.js';
 import { reportingErrors } from '../ui/errors.js';
 import { titleVerdict } from '../ui/titleVerdict.js';
+import { importReport } from '../ui/importReport.js';
 import { ModelSetup } from '../ui/modelSetup.js';
 import { downloadModel, modelState } from '../core/aiModel.js';
 import {
@@ -243,7 +244,7 @@ importFile.addEventListener('change', async () => {
     const text = await file.text();
     let result;
     await store.update((s) => { result = importBackup(s, text); return result.settings; });
-    report.textContent = `Imported ${result.added}, skipped ${result.skipped}`;
+    report.textContent = importReport(result);
   } catch (e) {
     report.textContent = e instanceof Error ? e.message : String(e);
   } finally {

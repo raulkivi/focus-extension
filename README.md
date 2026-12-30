@@ -72,7 +72,8 @@ recommended video that doesn't match one of them.
   exactly as on YouTube; a handle is optional and tells namesakes apart.
 - **AI for unclear titles** (experimental, off by default): when no keyword matches, Chrome's built-in AI can still
   assign a video to one of your topics. See [AI for unclear titles](#ai-for-unclear-titles-experimental).
-- **Backup:** export and import topics and channels as a `.json` file. Each topic keeps its **Human-made only** setting.
+- **Backup:** export and import topics and channels as a `.json` file. Each topic keeps its **Human-made only** setting,
+  and the import says how many topics have it on and how many channels it hides.
 - **Help in the interface:** every control has a tooltip, the options page lists which rule wins, and a **Help** link in
   the popup, the options and the welcome page opens this guide.
 - **Undo:** deleting a topic in the popup or the options offers **Undo** until you close that page; the topic comes back
@@ -151,7 +152,8 @@ npm run build            # produces dist/
 3. The welcome page opens. Pick your topics and click **Start focusing**. Open the options later from the gear in the popup.
 4. Open or refresh YouTube.
 
-`npm run zip` creates `youtube-focus.zip` for the Chrome Web Store.
+`npm run zip` packs `dist/` into `youtube-focus.zip`. The package for the Chrome Web Store is built in CI from a version
+tag: see [Releasing](CONTRIBUTING.md#releasing).
 
 ## Development
 
