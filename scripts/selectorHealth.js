@@ -2,9 +2,9 @@
 // bundled into the real page by live-check.mjs.
 import { extractVideo } from '../src/content/extractor.js';
 import { readWatchChannel } from '../src/content/pageChannel.js';
-import { VIDEO_ITEMS, SHORTS_SHELVES, SURFACE_ROOTS, VIDEO_LINK, CHANNEL_LINK } from '../src/content/selectors.js';
+import { AD_SLOT, VIDEO_ITEMS, SHORTS_SHELVES, SURFACE_ROOTS, VIDEO_LINK, CHANNEL_LINK } from '../src/content/selectors.js';
 
-// Ads and not-yet-rendered placeholders legitimately have no readable title or channel.
+// Not-yet-rendered placeholders legitimately have no readable title or channel.
 const MIN_READ_RATIO = 0.8;
 
 const videoId = (link) => new URL(link.getAttribute('href'), 'https://www.youtube.com').searchParams.get('v');
@@ -15,11 +15,12 @@ function customElementOf(node) {
   return el?.localName ?? 'unknown';
 }
 
-/** Collect the facts for one surface; `uncovered` lists videos that no VIDEO_ITEMS selector reaches. */
+/** Collect the facts for one surface, without its ads; `uncovered` lists videos that no VIDEO_ITEMS selector reaches. */
 export function sampleSurface(root, surface) {
-  const items = [...root.querySelectorAll(VIDEO_ITEMS[surface])];
+  const items = [...root.querySelectorAll(VIDEO_ITEMS[surface])]
+    .filter((el) => !el.closest(AD_SLOT) && !el.querySelector(AD_SLOT));
   const videos = items.map(extractVideo);
-  const known = [VIDEO_ITEMS[surface], ...SHORTS_SHELVES.map((s) => s.match)].join(', ');
+  const known = [VIDEO_ITEMS[surface], AD_SLOT, ...SHORTS_SHELVES.map((s) => s.match)].join(', ');
   const uncovered = new Map();
   for (const container of root.querySelectorAll(SURFACE_ROOTS[surface])) {
     for (const link of container.querySelectorAll(VIDEO_LINK)) {

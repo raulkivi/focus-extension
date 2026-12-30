@@ -77,6 +77,31 @@ export const compactItem = (title) => `
     <ytd-channel-name><div id="text">Sidebar Channel</div></ytd-channel-name>
   </ytd-compact-video-renderer>`;
 
+// Ads. An image ad on the home feed was recorded by a user (December 2026); it is trimmed, without its tracking links.
+// The search and sidebar layouts are assumed to use the same slot, as YouTube's page scripts say.
+export const adSlot = (content) => `<ytd-ad-slot-renderer layout=""><div id="fulfilled-layout"><ytd-in-feed-ad-layout-renderer><div id="rendering-content">${content}</div></ytd-in-feed-ad-layout-renderer></div></ytd-ad-slot-renderer>`;
+export const adHeadline = (title, { advertiser = 'Bluehost', text = 'Sign up now' } = {}) => `
+  <top-landscape-image-layout-view-model>
+    <ad-button-view-model><a href="https://www.googleadservices.com/pagead/aclk?x=1" aria-label="Visit site"><span class="ytAttributedStringHost">Visit site</span></a></ad-button-view-model>
+    <feed-ad-metadata-view-model class="ytwFeedAdMetadataViewModelHostIsClickableAdComponent">
+      <div class="ytwFeedAdMetadataViewModelHostMetadata ytwFeedAdMetadataViewModelHostMetadataNoBottomMargin">
+        <div class="ytwFeedAdMetadataViewModelHostTextsStyleStandardHeadline"><span class="ytAttributedStringHost"><a href="https://www.googleadservices.com/pagead/aclk?x=1">${title}</a></span></div>
+        <span class="ytAttributedStringHost ytwFeedAdMetadataViewModelHostTextsStyleStandardDescription"><a href="https://www.googleadservices.com/pagead/aclk?x=1">${text}</a></span>
+        <div class="ytwFeedAdMetadataViewModelHostMetadataAdBadgeDetailsLineContainerStyleStandard">
+          <ad-badge-view-model><badge-shape><div class="ytBadgeShapeText">Sponsored</div></badge-shape></ad-badge-view-model>
+          <ad-details-line-view-model class="ytwAdDetailsLineViewModelHostIsClickableAdComponent"><span class="ytAttributedStringHost ytwAdDetailsLineViewModelHostTextStyleStandardBrowse" role="text">${advertiser}</span></ad-details-line-view-model>
+        </div>
+      </div>
+    </feed-ad-metadata-view-model>
+  </top-landscape-image-layout-view-model>`;
+/** Older layout, still in YouTube's scripts: the same title id as a normal video. */
+export const promotedVideo = (title) => `
+  <ytd-promoted-video-renderer><a href="/watch?v=ad1"><h3 id="video-title" title="${title}">${title}</h3></a></ytd-promoted-video-renderer>`;
+/** An image or shop ad: nothing in it is a readable title. */
+export const imageAd = () => '<ytd-display-ad-renderer><img alt=""></ytd-display-ad-renderer>';
+/** The home feed wraps an ad in a rich item, like a video. */
+export const richAd = (content) => `<ytd-rich-item-renderer><div id="content">${adSlot(content)}</div></ytd-rich-item-renderer>`;
+
 export const shortsShelf = () => `
   <ytd-rich-section-renderer>
     <ytd-rich-shelf-renderer is-shorts>

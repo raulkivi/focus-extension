@@ -45,7 +45,7 @@ What you can do
 • Export and import your setup as a file
 
 How matching works
-Matching uses whole words and ignores upper and lower case and accents. It compares words, so a video that uses other words for a subject is hidden until you add those words. Ads are not filtered. The mobile site is not supported.
+Matching uses whole words and ignores upper and lower case and accents. It compares words, so a video that uses other words for a subject is hidden until you add those words. Ads in the feeds follow the same rule; ads that play in or around the video are not affected. The mobile site is not supported.
 
 Human-made only topics
 The extension hides only videos that carry the site's AI label. An AI video without the label stays. To read the label, it requests the video's watch page, so a video can show briefly before it is hidden.

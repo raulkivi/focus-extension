@@ -14,6 +14,8 @@ Bug reports, selector fixes and small improvements are welcome. For a larger cha
 
 - Test first: write or extend a failing test in `tests/` before changing `src/`.
 - Keep `src/core/` and `src/content/` (except `index.js`) free of `chrome.*`. Inject collaborators instead.
+- Code that parses data the user did not write also gets a random-input test in `tests/fuzz/`. When one fails, copy the printed
+  input into the module's own test, then fix the code.
 - YouTube selectors go only in `src/content/selectors.js`, with matching fixtures in `tests/fixtures/youtube.js`.
 - The only permission is `storage`. A change that needs another permission, a network request or new data use must be discussed in an issue first.
 - Update `docs/PLAN.md` and `docs/architecture.md` when behavior or design changes, and the texts in `docs/store/` when data use changes.

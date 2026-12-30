@@ -123,7 +123,7 @@ transactions, and Git and the store dashboard record releases.
 
 | Id | Type | Threat | Existing control | Rating | Status |
 |---|---|---|---|---|---|
-| T-15 | T | Damaged or hostile stored data breaks the extension | `sanitize`, `sanitizeTopics`, `sanitizeChannels` and `LabelCache` drop anything malformed | Low / Low → Low | Mitigated |
+| T-15 | T | Damaged or hostile stored data breaks the extension | `sanitize`, `sanitizeTopics`, `sanitizeChannels` and `LabelCache` drop anything malformed; random-input tests check them | Low / Low → Low | Mitigated |
 | T-16 | T, I | A shared backup hides channels or turns on network requests unnoticed | The user picks the file; existing entries win. The report shows only counts | Low / Medium → Low | **F-5**, fixed |
 | T-17 | D | A huge backup freezes the options page or exceeds the sync quota | A quota error is shown and nothing is saved. The file size is not checked | Low / Low → Low | Accepted |
 | T-18 | I | Someone with the computer or Google account reads topics and checked videos | None beyond Chrome's profile and account protection. Only checked videos stay off sync | Low / Medium → Low | **F-7**, fixed for the video list; the rest accepted |

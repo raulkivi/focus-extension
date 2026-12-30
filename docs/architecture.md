@@ -51,6 +51,8 @@ Threats, ratings and open findings: [threat-model.md](threat-model.md).
   not lost as an unhandled rejection.
 - A backup file can come from someone else, so its contents are sanitized, and the import result says how many added topics
   are Human-made only (which sends requests to YouTube) and how many added channels are always hidden.
+- `tests/fuzz/untrustedInput.test.js` feeds random input (fast-check) to the code that parses backups, stored settings, the
+  label cache and phrases. Each run uses new input, and a failure prints the seed and the smallest failing case.
 - The focus bar's buttons ignore clicks that are not `isTrusted`, so YouTube's scripts cannot press Pause and change the
   synced settings. The shadow root stays open: a page can still read the bar or cover it to trick the user into a click.
 - Accepted risk: YouTube's own scripts can see the hide attribute and the injected `<style>`, so the site could
@@ -92,6 +94,10 @@ On every (debounced) scan:
    enclosing `ytd-rich-section-renderer` is hidden so the heading disappears too.
 4. For each video item of the current surface:
    - no title rendered yet → skip it; a later mutation triggers a rescan
+   - an ad (`AD_SLOT`) is evaluated like a video, by its title and advertiser, which counts as the channel; its small print is
+     ignored. Without a readable title it matches no topic, so it is hidden while a
+     topic is active, and the AI is not asked. On the home feed the item around the slot is hidden, so no gap stays.
+     An empty slot is ignored
    - Shorts link and the Shorts switch is on → hide
    - else, if the surface is on, `FocusPolicy` decides: blocked channel → hide; allowed channel → keep; no active
      topic → keep; no topic match → ask the AI fallback, and hide
@@ -148,6 +154,9 @@ runs 150 ms after mutations pause, and at least every 600 ms while they keep com
 
 A handle decides when both the list entry and the video have one; otherwise the whole normalized name does. The watch
 sidebar shows no handles, so there the name always decides, and `block` wins if namesakes disagree.
+
+Two entries can turn out to be one channel: "Ann" without a handle, and "Bob" with `@b`, once Ann's handle is `@b`. They
+are merged into the first, so no channel is listed twice.
 
 ### Live selector check
 

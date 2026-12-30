@@ -46,6 +46,15 @@
 - [x] The list of checked videos is deleted when no topic is Human-made only any more
 - [x] A YouTube bot check stops the AI label requests and is not stored as "not labelled"
 - [x] A title or description that is exactly "Made with AI" no longer counts as the AI label (new marker not rechecked live)
+- [x] Random-input tests (fast-check) for backups, stored settings, phrases and the label cache; they found two import bugs
+
+### Code scanning alerts (OpenSSF Scorecard, 2026-12-30)
+
+- [x] Fuzzing: `tests/fuzz/`
+- SAST: rises by itself, as CodeQL now runs on every pull request
+- Maintained: clears by itself once the repository is 90 days old (2027-03-23)
+- Code-Review and Branch-Protection: need a second person to approve; with one maintainer that would block every merge
+- [ ] CII-Best-Practices (owner): optional questionnaire at bestpractices.dev
 
 ### Threat model findings
 
@@ -68,7 +77,8 @@ Details, fixes and first tests: [threat-model.md](threat-model.md).
 - YouTube changes its markup without notice. Selectors were last checked against the live site on
   2026-12-22 (search and watch) and 2026-12-23 (home); recheck them with `npm run check:live`. It is run by hand; CI uses fixtures and cannot
   notice a change on YouTube. The signed-in home feed needs a manual look.
-- Ads (`ytd-ad-slot-renderer`) are not filtered.
+- Ads in the feeds are filtered (`ytd-ad-slot-renderer`), tested with the markup of a real image ad from the home feed.
+  - [ ] Owner: look at a search and a sidebar with ads; their markup is assumed to use the same slot. Ads in and around the player are left alone.
 - Keyword matching misses videos that use other words for a topic. Add synonyms as keywords, or try the AI fallback.
 - The AI fallback has been tested only with a fake model; the quality and speed of its real answers are unknown.
 - **Human-made only** hides only what YouTube labels; an unlabelled AI video passes.

@@ -7,7 +7,7 @@ const NO_LABELS = { isLabelled: () => null };
 /**
  * Decides whether a video stays: blocked channel, then allowed channel, then topics, then the fallback.
  * Without an active topic only blocked channels go, so the feed is never emptied by accident.
- * `fallback.topicFor(video)` returns a topic id or null, and is asked only when no topic matches.
+ * `fallback.topicFor(video)` returns a topic id or null, and is asked only when no topic matches a title.
  * `labels.isLabelled(video)` returns true, false or null (not known), and is asked only for a topic in `humanOnlyIds`.
  * Only the first matching topic counts: a later, unrestricted match does not keep a labelled video.
  */
@@ -33,7 +33,7 @@ export class FocusPolicy {
     if (!this.matcher.hasActiveTopics) return { keep: true, reason: 'no-topics' };
     const { matched, topicId, keyword } = this.matcher.match(video);
     if (matched) return this.#checkLabel(video, { keep: true, reason: 'topic', topicId, keyword });
-    const aiTopicId = this.fallback.topicFor(video);
+    const aiTopicId = video.title ? this.fallback.topicFor(video) : null;
     if (!aiTopicId) return { keep: false, reason: 'no-match' };
     return this.#checkLabel(video, { keep: true, reason: 'ai', topicId: aiTopicId });
   }

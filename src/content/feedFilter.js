@@ -1,9 +1,11 @@
 import { surfaceForUrl } from './page.js';
-import { VIDEO_ITEMS, SHORTS_SHELVES } from './selectors.js';
+import { AD_SLOT, AD_WRAPPER, VIDEO_ITEMS, SHORTS_SHELVES, SURFACE_ROOTS } from './selectors.js';
 import { extractVideo as defaultExtract } from './extractor.js';
 import { videoLabel } from '../core/videoLabel.js';
 
 const NO_LABELS = { apply() {} };
+// Image and shop ads have no title to read. Unlike a video still loading, they never get one, so they match no topic.
+const UNTITLED_AD = Object.freeze({ title: '', channel: '', handle: null, description: '', isShort: false, videoId: null });
 
 /**
  * Decides which feed items to hide for the current page and applies it.
@@ -60,10 +62,10 @@ export class FeedFilter {
     const filterVideos = s.surfaces[surface] && (this.policy.active || s.videoLabels);
     if (!filterVideos && !s.surfaces.shorts) return { toHide, shelves, labels };
 
-    for (const el of this.root.querySelectorAll(VIDEO_ITEMS[surface])) {
+    for (const { el, isAd } of this.#items(surface)) {
       // Already hidden along with its container (e.g. a short in a Shorts shelf).
       if ([...shelves].some((shelf) => shelf.contains(el))) continue;
-      const video = this.extract(el);
+      const video = this.extract(el) ?? (isAd ? UNTITLED_AD : null);
       if (!video) continue;
       const decision = this.#decide(video, filterVideos);
       if (!decision) continue;
@@ -72,6 +74,18 @@ export class FeedFilter {
       if (label) labels.set(el, label);
     }
     return { toHide, shelves, labels };
+  }
+
+  /** Videos and ads to evaluate. An ad can be built like a video, so whatever is in or around its slot counts as one ad. */
+  #items(surface) {
+    const ads = new Set();
+    for (const root of this.root.querySelectorAll(SURFACE_ROOTS[surface])) {
+      for (const slot of root.querySelectorAll(AD_SLOT)) {
+        if (slot.childElementCount) ads.add(slot.closest(AD_WRAPPER) ?? slot);
+      }
+    }
+    const videos = [...this.root.querySelectorAll(VIDEO_ITEMS[surface])].filter((el) => !ads.has(el) && !el.closest(AD_SLOT));
+    return [...videos.map((el) => ({ el, isAd: false })), ...[...ads].map((el) => ({ el, isAd: true }))];
   }
 
   /** The one decision per video that both hiding and labelling use; null when nothing applies to it. */
