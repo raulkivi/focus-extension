@@ -66,10 +66,21 @@ export const SURFACE_ROOTS = {
 export const VIDEO_LINK = 'a[href*="/watch?v="]';
 
 /**
+ * YouTube can answer a watch page request with status 200 and a bot check, which never has the AI label (seen live,
+ * 2026-12-24, with the typographic apostrophe). The reason is part of the marker because age-restricted videos
+ * should have the same status (not checked live). The unescaped quotes keep a title from faking it.
+ */
+export const BOT_CHECK_MARKERS = ['\u2019', "'"].map(
+  (apostrophe) => `"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm you${apostrophe}re not a bot"`,
+);
+
+/**
  * A watch page requested with `Accept-Language: WATCH_PAGE_LANGUAGE` contains one of these when YouTube labels the
  * video as made with AI (checked live, 2026-12-23). The label text is localised, hence the fixed request language.
- * The quotes are unescaped, so a title or description cannot fake a marker: inside the page's JSON their quotes
- * are escaped.
+ * Creators' text must not count as the label. Text that contains a marker does not match, because its quotes are escaped
+ * inside the page's JSON. Text that is exactly the label does stand alone under `content` (suggested titles, the
+ * description), so that marker includes the surrounding `trailingLabel` key, added later from the recorded page and not
+ * rechecked live.
  */
-export const AI_LABEL_MARKERS = ['"label":"AI: Content was made with AI"', '"content":"Made with AI"'];
+export const AI_LABEL_MARKERS = ['"label":"AI: Content was made with AI"', '"trailingLabel":{"content":"Made with AI"'];
 export const WATCH_PAGE_LANGUAGE = 'en';

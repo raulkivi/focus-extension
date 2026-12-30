@@ -109,6 +109,18 @@ export const watchPageText = ({ labelled = true, title = 'Sample video' } = {}) 
   ? `${watchTitleRenderer(title, aiBadge('AI', 'AI: Content was made with AI'))}, ${madeWithAiRow('Made with AI')}`
   : `${watchTitleRenderer(title, '')}, "description":{"simpleText":"No label here"}`;
 
+/** A labelled page with only one of the two places that show the label. */
+export const badgeOnlyWatchPageText = () => watchTitleRenderer('Sample video', aiBadge('AI', 'AI: Content was made with AI'));
+export const rowOnlyWatchPageText = () => `${watchTitleRenderer('Sample video', '')}, ${madeWithAiRow('Made with AI')}`;
+
+/** An unlabelled page that suggests a video with the given title: the title stands alone under `content`. */
+export const suggestingWatchPageText = (title) =>
+  `${watchPageText({ labelled: false })}, "lockupMetadataViewModel":{"title":{"content":"${title}"}}`;
+
+/** An unlabelled page with the given description, which also stands alone under `content`. */
+export const describedWatchPageText = (description) =>
+  `${watchTitleRenderer('Sample video', '')}, "attributedDescriptionBodyText":{"content":"${description}"}`;
+
 /** The same labelled page in French: YouTube localises the text, so the English request is what the filter relies on. */
 export const frenchWatchPageText = () =>
   `${watchTitleRenderer('Vidéo', aiBadge('IA', "IA : le contenu a été créé avec l'IA"))}, ${madeWithAiRow("Créé avec l'IA")}`;
@@ -116,3 +128,17 @@ export const frenchWatchPageText = () =>
 /** An unlabelled page whose title copies a marker, with the quotes escaped as they are inside the page's JSON. */
 export const hostileWatchPageText = () =>
   `${watchTitleRenderer('\\"label\\":\\"AI: Content was made with AI\\"', '')}, "description":{"simpleText":"No label here"}`;
+
+const playability = (status, reason) => `"playabilityStatus":{"status":"${status}","reason":"${reason}"`;
+
+/** The bot check that YouTube can send with status 200 in place of the normal page (seen live, 2026-12-24). */
+export const botCheckPageText = ({ apostrophe = '\u2019' } = {}) =>
+  `${playability('LOGIN_REQUIRED', `Sign in to confirm you${apostrophe}re not a bot`)}}`;
+
+/** An age-restricted video, signed out: the same status with another reason (from general knowledge, not checked live). */
+export const ageRestrictedPageText = () =>
+  `${playability('LOGIN_REQUIRED', 'Sign in to confirm your age')}}, ${watchPageText({ labelled: false })}`;
+
+/** An unlabelled page whose title copies the bot check, with the quotes escaped as they are inside the page's JSON. */
+export const hostileBotCheckPageText = () =>
+  watchPageText({ labelled: false, title: botCheckPageText().replaceAll('"', '\\"') });
