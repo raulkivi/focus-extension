@@ -21,7 +21,7 @@ findings, none rated high. A fix in a pull request counts only once it is merged
 | [F-3](#f-3-youtubes-page-can-pause-focus-on-every-device) | Scripts in YouTube's page can press the focus bar's buttons, which changes synced settings | Medium | Fixed in [#11](https://github.com/raulkivi/focus-extension/pull/11), not released yet |
 | [F-4](#f-4-a-video-titled-made-with-ai-can-fake-the-ai-label) | Text that is exactly `Made with AI` can fake the AI label | Medium | Fixed in [#16](https://github.com/raulkivi/focus-extension/pull/16), not released yet |
 | [F-5](#f-5-importing-a-backup-can-turn-on-network-requests) | Importing a backup can turn on Human-made only, and its requests, without saying so | Low | Fixed in [#12](https://github.com/raulkivi/focus-extension/pull/12), not released yet |
-| [F-6](#f-6-label-requests-have-no-timeout-size-limit-or-redirect-rule) | Label requests have no timeout, size limit or redirect rule | Low | Fixed in [#13](https://github.com/raulkivi/focus-extension/pull/13), not released yet; bot check in [#17](https://github.com/raulkivi/focus-extension/pull/17) |
+| [F-6](#f-6-label-requests-have-no-timeout-size-limit-or-redirect-rule) | Label requests have no timeout, size limit or redirect rule | Low | Fixed in [#13](https://github.com/raulkivi/focus-extension/pull/13), not released yet; bot check fixed in [#17](https://github.com/raulkivi/focus-extension/pull/17), not released yet |
 | [F-7](#f-7-the-list-of-checked-videos-outlives-the-feature) | The list of checked videos stays after the feature is turned off | Low | Fix in [#14](https://github.com/raulkivi/focus-extension/pull/14) |
 
 ## What is protected

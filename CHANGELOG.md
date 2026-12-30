@@ -11,6 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Human-made only** no longer hides a video because its description, or the title of a suggested video, is exactly
   "Made with AI".
 - A request for the AI label that never ends is stopped after 20 seconds, so it no longer blocks later checks.
+- **Human-made only**: when YouTube answers with a bot check, the extension stops asking and no longer stores the video
+  as "not labelled" for 7 days.
 
 ### Security
 
