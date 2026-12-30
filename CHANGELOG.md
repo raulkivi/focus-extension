@@ -1,6 +1,6 @@
 # Changelog
 
-**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-30 · **Source:** https://github.com/raulkivi/focus-extension
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Human-made only** no longer hides a video because its description, or the title of a suggested video, is exactly
   "Made with AI".
+
+### Security
+
+- The focus bar ignores clicks made by scripts in YouTube's page, which could pause focus on all your synced devices.
 
 ## [0.2.1] - 2026-12-23
 
