@@ -1,0 +1,2 @@
+# Check out with LF everywhere: tests read workflow and docs files line by line.
+* text=auto eol=lf
