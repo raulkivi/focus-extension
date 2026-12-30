@@ -36,6 +36,7 @@
 - [x] Popup and options show storage write errors (for example sync quota) instead of failing silently
 - [x] CI workflow: unit tests, build and e2e smoke test on every PR
 - [x] e2e launches full Chromium (`channel: 'chromium'`); the default headless shell cannot load extensions
+- [x] Focus bar buttons ignore clicks made by scripts in YouTube's page
 
 ### Threat model findings
 

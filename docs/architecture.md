@@ -49,6 +49,8 @@ Threats, ratings and open findings: [threat-model.md](threat-model.md).
 - Message payloads are validated: `badgeText` accepts only positive integers for the badge.
 - Popup and options wrap storage writes in `reportingErrors`, so a `chrome.storage.sync` quota error is shown,
   not lost as an unhandled rejection.
+- The focus bar's buttons ignore clicks that are not `isTrusted`, so YouTube's scripts cannot press Pause and change the
+  synced settings. The shadow root stays open: a page can still read the bar or cover it to trick the user into a click.
 - Accepted risk: YouTube's own scripts can see the hide attribute and the injected `<style>`, so the site could
   detect or undo the filtering. With video labels on, they can also read the names of matching topics.
 - CI (`.github/workflows/ci.yml`) runs unit tests, the build and the e2e smoke test on every PR, with read-only token permissions

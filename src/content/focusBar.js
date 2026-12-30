@@ -50,9 +50,14 @@ function el(doc, tag, attrs = {}, text) {
   return node;
 }
 
+// The browser sets `isTrusted` only for real input (mouse, touch, keyboard, assistive technology); a script cannot fake it.
+const isTrustedEvent = (event) => event.isTrusted;
+
 export class FocusBar {
-  constructor(doc, { onReveal, onPause, onResume, onDismiss }) {
+  /** `isUserEvent(event)` tells the user's clicks from those made by YouTube's own scripts, which are ignored. */
+  constructor(doc, { onReveal, onPause, onResume, onDismiss }, { isUserEvent = isTrustedEvent } = {}) {
     this.doc = doc;
+    this.isUserEvent = isUserEvent;
     this.cb = { onReveal, onPause, onResume, onDismiss };
     this.host = null;
     this.content = null;
@@ -128,7 +133,9 @@ export class FocusBar {
 
   #button(label, attrs, onClick) {
     const b = el(this.doc, 'button', { type: 'button', ...attrs }, label);
-    b.addEventListener('click', onClick);
+    b.addEventListener('click', (event) => {
+      if (this.isUserEvent(event)) onClick();
+    });
     return b;
   }
 }
