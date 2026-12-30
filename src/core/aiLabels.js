@@ -1,3 +1,6 @@
+/** Watch pages took under a second when measured; a request this slow is not coming back. */
+export const TIMEOUT_MS = 20000;
+
 const NO_CACHE = { get: () => undefined, set: () => {} };
 
 const assertInRange = (name, value, max) => {
@@ -9,15 +12,18 @@ const assertInRange = (name, value, max) => {
 /**
  * Knows which videos YouTube labels as made with AI, for topics marked "human-made only".
  * `isLabelled` answers at once, so scans stay synchronous: an unknown video gives null until `onAnswer` calls for
- * a rescan. A failed request counts as "not labelled" until the page reloads.
+ * a rescan. A failed request, or one that takes longer than TIMEOUT_MS, counts as "not labelled" until the page reloads.
  *
  * `fetchLabel(videoId, signal)` resolves to a boolean. A rejection with `unavailable: true`, or `maxFailures`
  * rejections in a row, stops all asking until the feature is turned off and on or the page reloads.
+ * Timers are injected.
  */
 export class AiLabels {
   #fetchLabel;
   #cache;
   #onAnswer;
+  #setTimer;
+  #clearTimer;
   #limits;
   #active = false;
   #stopped = false;
@@ -27,7 +33,10 @@ export class AiLabels {
   #running = new Map(); // video id → AbortController
   #refused = false; // a video found the queue full since it last had room
 
-  constructor({ fetchLabel, cache = NO_CACHE, onAnswer, concurrency = 2, maxQueued = 60, maxFailures = 3, maxRemembered = 2000 }) {
+  constructor({
+    fetchLabel, cache = NO_CACHE, onAnswer, setTimer, clearTimer,
+    concurrency = 2, maxQueued = 60, maxFailures = 3, maxRemembered = 2000,
+  }) {
     assertInRange('concurrency', concurrency, 8);
     assertInRange('maxQueued', maxQueued, 1000);
     assertInRange('maxFailures', maxFailures, 100);
@@ -35,6 +44,8 @@ export class AiLabels {
     this.#fetchLabel = fetchLabel;
     this.#cache = cache;
     this.#onAnswer = onAnswer;
+    this.#setTimer = setTimer;
+    this.#clearTimer = clearTimer;
     this.#limits = { concurrency, maxQueued, maxFailures, maxRemembered };
   }
 
@@ -85,12 +96,12 @@ export class AiLabels {
     let labelled = false;
     let error = null;
     try {
-      labelled = await this.#fetchLabel(id, abort.signal);
+      labelled = await this.#fetchInTime(id, abort);
     } catch (e) {
       error = e ?? new Error('request failed');
     }
-    // An aborted request may settle late, even after the same video has been asked again.
-    if (abort.signal.aborted) return;
+    // A cancelled request is no longer listed, and the same video may have been asked again since.
+    if (this.#running.get(id) !== abort) return;
     this.#running.delete(id);
     if (error) this.#recordFailure(id, error);
     else this.#recordAnswer(id, labelled);
@@ -99,6 +110,20 @@ export class AiLabels {
     const room = this.#refused && this.#waiting.size < this.#limits.maxQueued && !this.#stopped;
     if (room) this.#refused = false;
     if ((!error && labelled) || room) this.#onAnswer();
+  }
+
+  /** Rejects when the time is up or `abort` is used, even if the request itself ignores its signal. */
+  async #fetchInTime(id, abort) {
+    let timer;
+    const stopped = new Promise((_, reject) => {
+      abort.signal.addEventListener('abort', () => reject(abort.signal.reason), { once: true });
+      timer = this.#setTimer(() => abort.abort(new Error('Timed out')), TIMEOUT_MS);
+    });
+    try {
+      return await Promise.race([this.#fetchLabel(id, abort.signal), stopped]);
+    } finally {
+      this.#clearTimer(timer);
+    }
   }
 
   #recordAnswer(id, labelled) {
