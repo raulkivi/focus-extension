@@ -1,6 +1,6 @@
 # Security policy
 
-**Last changed:** 2026-12-23 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
 
 ## Supported versions
 
@@ -21,4 +21,5 @@ Include:
 - In scope: the extension's code in this repository, including the content script on `www.youtube.com`, the extension pages, the optional on-device AI fallback and the requests to `www.youtube.com` made for Human-made only topics.
 - Out of scope: YouTube itself, Chrome and its built-in AI model.
 
-The design's security notes and accepted risks are in [docs/architecture.md](docs/architecture.md#security).
+The design's security notes and accepted risks are in [docs/architecture.md](docs/architecture.md#security);
+threats and open findings are in [docs/threat-model.md](docs/threat-model.md).

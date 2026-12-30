@@ -1,6 +1,6 @@
 # Privacy statement for Focus
 
-**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-30 · **Source:** https://github.com/raulkivi/focus-extension
 
 Applies to version 0.2.0 and later builds from this repository.
 
