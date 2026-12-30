@@ -47,7 +47,7 @@ This switch is set per topic and is off by default. It hides a matching video th
 - **What is stored:** the video id, whether the video is labelled, and the day of the check, in `chrome.storage.local`. This
   stays on your device. It is not synced and not sent anywhere else.
 - **How long:** at most 3,000 videos. A "labelled" answer is used for 90 days and a "not labelled" answer for 7 days.
-  Older entries are dropped when the list is next saved. In versions after 0.2.1, the whole list is deleted when no topic is
+  Older entries are dropped when the list is next saved. Since version 0.2.2, the whole list is deleted when no topic is
   **Human-made only** any more.
 
 ## Optional on-device AI
@@ -92,8 +92,8 @@ Limited Use requirements.
 
 Delete topics and channels on the extension's options page at any time. The deletion syncs as well, if Chrome Sync is on.
 
-To delete the list of checked videos, turn **Human-made only** off on every topic, or delete those topics (versions after
-0.2.1). Removing the extension deletes it in every version.
+To delete the list of checked videos, turn **Human-made only** off on every topic, or delete those topics (since version
+0.2.2). Removing the extension deletes it in every version.
 
 ## Changes and questions
 

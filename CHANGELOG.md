@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-30
+
 ### Changed
 
 - The stored list of checked videos is deleted when no topic is **Human-made only** any more.
@@ -65,6 +67,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Optional video labels and optional on-device AI fallback, both off by default.
 - Backup export and import.
 
-[Unreleased]: https://github.com/raulkivi/focus-extension/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/raulkivi/focus-extension/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/raulkivi/focus-extension/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/raulkivi/focus-extension/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/raulkivi/focus-extension/compare/8d0f37a...v0.2.0
