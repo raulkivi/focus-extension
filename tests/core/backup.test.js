@@ -122,3 +122,24 @@ describe('channels in backups', () => {
     expect(() => importBackup(withChannels(jon), exportBackup(withChannels(...many)))).toThrow('up to 100 channels');
   });
 });
+
+// The options page reports these, because a shared backup may hide channels or turn on requests to YouTube.
+describe('effects of an import', () => {
+  const block = (name) => ({ id: name, name, handle: null, rule: 'block' });
+  const backupOf = (topics, channels = []) => exportBackup({ ...DEFAULT_SETTINGS, topics, channels });
+
+  it('counts the added human-only topics and hidden channels', () => {
+    const text = backupOf([manual, rust], [block('Bait'), block('Loud'), { ...block('Jon'), rule: 'allow' }]);
+    expect(importBackup(settings([]), text)).toMatchObject({ added: 5, humanOnlyTopics: 1, hiddenChannels: 2 });
+  });
+
+  it('does not count what was skipped', () => {
+    const existing = { ...DEFAULT_SETTINGS, topics: [{ ...manual, humanOnly: false }], channels: [{ ...block('Bait'), rule: 'allow' }] };
+    expect(importBackup(existing, backupOf([manual], [block('Bait')])))
+      .toMatchObject({ added: 0, skipped: 2, humanOnlyTopics: 0, hiddenChannels: 0 });
+  });
+
+  it('counts a human-only topic that is switched off, because its requests start once it is switched on', () => {
+    expect(importBackup(settings([]), backupOf([{ ...manual, enabled: false }])).humanOnlyTopics).toBe(1);
+  });
+});
