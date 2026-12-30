@@ -112,5 +112,13 @@ export async function run(h) {
   await options.click('.undo-row button');
   await options.waitForSelector('li.topic');
   h.check('options: Undo works from an empty topic list', (await h.getSettings()).topics.map((t) => t.name).join() === before[0].name);
+
+  // A backup from someone else must not turn on requests or hide channels unnoticed.
+  const shared = { app: 'youtube-focus', version: 1, topics: [{ name: 'Origami', humanOnly: true }], channels: [{ name: 'Paper TV', rule: 'block' }] };
+  await options.setInputFiles('#import-file', { name: 'shared.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(shared)) });
+  await options.waitForFunction(() => document.getElementById('save-error').textContent.includes('Imported'));
+  const report = await options.textContent('#save-error');
+  h.check(`import says what it turned on (${report})`, report.startsWith('Imported 2, skipped 0. ')
+    && report.includes('1 imported topic is Human-made only') && report.includes('1 imported channel is always hidden'));
   await options.close();
 }
