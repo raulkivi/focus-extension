@@ -1,6 +1,6 @@
 # Architecture
 
-**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-30 · **Source:** https://github.com/raulkivi/focus-extension
 
 ## Overview
 
@@ -31,11 +31,14 @@ script keeps in `chrome.storage.local`.
 
 ## Security
 
+Threats, ratings and open findings: [threat-model.md](threat-model.md).
+
 - Permissions: `storage` only. No host permissions; the content script runs on `https://www.youtube.com/*`.
 - The content script makes network requests only for human-only topics: `GET /watch?v=<id>` on its own origin,
   `credentials: 'omit'` and `referrerPolicy: 'no-referrer'`. The id must match `^[\w-]{11}$`. The response text is only searched for the markers, never parsed
   or run.
-- The label markers contain unescaped quotes, so a title or description inside the page's JSON cannot fake one.
+- The label markers contain unescaped quotes, so a title or description that contains one cannot fake it. Text that
+  is exactly `Made with AI` might: finding F-4 in the [threat model](threat-model.md#f-4-a-video-titled-made-with-ai-can-fake-the-ai-label).
 - No `externally_connectable` or `web_accessible_resources`, so web pages cannot message the extension.
 - Extension pages use an explicit CSP, `script-src 'self'; object-src 'none'` (checked by `tests/manifest.test.js`).
 - Video titles are untrusted input for the AI fallback: they are passed as JSON data, each in its own session clone, and
@@ -48,6 +51,8 @@ script keeps in `chrome.storage.local`.
   not lost as an unhandled rejection.
 - A backup file can come from someone else, so its contents are sanitized, and the import result says how many added topics
   are Human-made only (which sends requests to YouTube) and how many added channels are always hidden.
+- The focus bar's buttons ignore clicks that are not `isTrusted`, so YouTube's scripts cannot press Pause and change the
+  synced settings. The shadow root stays open: a page can still read the bar or cover it to trick the user into a click.
 - Accepted risk: YouTube's own scripts can see the hide attribute and the injected `<style>`, so the site could
   detect or undo the filtering. With video labels on, they can also read the names of matching topics.
 - CI (`.github/workflows/ci.yml`) runs unit tests, the build and the e2e smoke test on every PR, with read-only token permissions
