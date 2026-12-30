@@ -152,7 +152,8 @@ npm run build            # produces dist/
 3. The welcome page opens. Pick your topics and click **Start focusing**. Open the options later from the gear in the popup.
 4. Open or refresh YouTube.
 
-`npm run zip` creates `youtube-focus.zip` for the Chrome Web Store.
+`npm run zip` packs `dist/` into `youtube-focus.zip`. The package for the Chrome Web Store is built in CI from a version
+tag: see [Releasing](CONTRIBUTING.md#releasing).
 
 ## Development
 

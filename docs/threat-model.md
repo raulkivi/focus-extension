@@ -17,7 +17,7 @@ findings, none rated high. A fix in a pull request counts only once it is merged
 | Id | Finding | Rating | Status |
 |---|---|---|---|
 | [F-1](#f-1-private-vulnerability-reporting-is-off) | `SECURITY.md` sent reporters to a form that was switched off | Medium | Fixed: private reporting is on |
-| [F-2](#f-2-one-account-can-change-main-and-publish) | `main` was unprotected, and one person holds the whole release path | Medium | Release build in [#15](https://github.com/raulkivi/focus-extension/pull/15); `main` is protected |
+| [F-2](#f-2-one-account-can-change-main-and-publish) | `main` was unprotected, and one person holds the whole release path | Medium | Mostly fixed: `main` is protected and [#15](https://github.com/raulkivi/focus-extension/pull/15) builds releases in CI. No rule for `v*` tags yet |
 | [F-3](#f-3-youtubes-page-can-pause-focus-on-every-device) | Scripts in YouTube's page can press the focus bar's buttons, which changes synced settings | Medium | Fixed in [#11](https://github.com/raulkivi/focus-extension/pull/11), not released yet |
 | [F-4](#f-4-a-video-titled-made-with-ai-can-fake-the-ai-label) | Text that is exactly `Made with AI` can fake the AI label | Medium | Fix in [#16](https://github.com/raulkivi/focus-extension/pull/16) |
 | [F-5](#f-5-importing-a-backup-can-turn-on-network-requests) | Importing a backup can turn on Human-made only, and its requests, without saying so | Low | Fixed in [#12](https://github.com/raulkivi/focus-extension/pull/12), not released yet |
@@ -161,13 +161,13 @@ reporters had no private route.
 ### F-2: One account can change main and publish
 
 **Partly fixed on 2026-12-24:** the ruleset "Protect main" is active, with no bypass. It requires a pull request and the
-`test` check, and blocks force pushes and deletion. The release build is in
-[#15](https://github.com/raulkivi/focus-extension/pull/15).
+`test` check, and blocks force pushes and deletion. Since
+2026-12-30, CI builds the store zip from a version tag ([#15](https://github.com/raulkivi/focus-extension/pull/15)).
 
 `main` had no branch protection or ruleset, so a stolen GitHub session could change it without a pull request or passing CI.
-The store package is built and uploaded by hand.
+The store package was built by hand; uploading it still is.
 
-- **Still open:** no rule covers `v*` tags, which will start the release build. Two-factor authentication on GitHub and Dependabot
+- **Still open:** no rule covers `v*` tags, which start the release build. Two-factor authentication on GitHub and Dependabot
   alerts are not confirmed.
 - **Remains:** no approving review is required, because there is one maintainer, and whoever controls that account can
   merge a pull request or switch the rule off.
@@ -244,7 +244,7 @@ statement says that only removing the extension deletes it.
 | 2 | F-3 | Low | Code |
 | 3 | F-4 | Medium, needs a live check | Code |
 | 4 | F-6, F-5, F-7 | Low each | Code |
-| 5 | F-2 release build in CI | Medium | Code |
+| 5 | F-2 release build in CI (done) | Medium | Code |
 
 ## Evidence
 
