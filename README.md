@@ -1,6 +1,6 @@
 # Focus
 
-**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-30 · **Source:** https://github.com/raulkivi/focus-extension
 
 A Chrome extension (Manifest V3) that keeps your YouTube recommendations on topic. You define
 **focus topics** (for example *Rust* with keywords `cargo, tokio`), and the extension hides every
