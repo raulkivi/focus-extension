@@ -22,7 +22,7 @@ findings, none rated high. A fix in a pull request counts only once it is merged
 | [F-4](#f-4-a-video-titled-made-with-ai-can-fake-the-ai-label) | Text that is exactly `Made with AI` can fake the AI label | Medium | Fixed in [#16](https://github.com/raulkivi/focus-extension/pull/16), not released yet |
 | [F-5](#f-5-importing-a-backup-can-turn-on-network-requests) | Importing a backup can turn on Human-made only, and its requests, without saying so | Low | Fixed in [#12](https://github.com/raulkivi/focus-extension/pull/12), not released yet |
 | [F-6](#f-6-label-requests-have-no-timeout-size-limit-or-redirect-rule) | Label requests have no timeout, size limit or redirect rule | Low | Fixed in [#13](https://github.com/raulkivi/focus-extension/pull/13), not released yet; bot check fixed in [#17](https://github.com/raulkivi/focus-extension/pull/17), not released yet |
-| [F-7](#f-7-the-list-of-checked-videos-outlives-the-feature) | The list of checked videos stays after the feature is turned off | Low | Fix in [#14](https://github.com/raulkivi/focus-extension/pull/14) |
+| [F-7](#f-7-the-list-of-checked-videos-outlives-the-feature) | The list of checked videos stays after the feature is turned off | Low | Fixed in [#14](https://github.com/raulkivi/focus-extension/pull/14), not released yet |
 
 ## What is protected
 
@@ -126,7 +126,7 @@ transactions, and Git and the store dashboard record releases.
 | T-15 | T | Damaged or hostile stored data breaks the extension | `sanitize`, `sanitizeTopics`, `sanitizeChannels` and `LabelCache` drop anything malformed | Low / Low → Low | Mitigated |
 | T-16 | T, I | A shared backup hides channels or turns on network requests unnoticed | The user picks the file; existing entries win. The report shows only counts | Low / Medium → Low | **F-5**, fixed |
 | T-17 | D | A huge backup freezes the options page or exceeds the sync quota | A quota error is shown and nothing is saved. The file size is not checked | Low / Low → Low | Accepted |
-| T-18 | I | Someone with the computer or Google account reads topics and checked videos | None beyond Chrome's profile and account protection. Only checked videos stay off sync | Low / Medium → Low | **F-7** for the video list; the rest accepted |
+| T-18 | I | Someone with the computer or Google account reads topics and checked videos | None beyond Chrome's profile and account protection. Only checked videos stay off sync | Low / Medium → Low | **F-7**, fixed for the video list; the rest accepted |
 | T-19 | T | Two tabs or devices save at the same moment and one change is lost | Topics and channels have separate keys; each save rereads first | Low / Low → Low | Accepted |
 
 ### TB-6: on-device AI (off by default)

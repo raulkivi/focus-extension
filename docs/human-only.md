@@ -66,7 +66,7 @@ FeedFilter ──> FocusPolicy.decide(video)
 ```
 
 The cache holds at most 3,000 videos. "Labelled" is kept for 90 days and "not labelled" for 7, because YouTube can add
-a label later.
+a label later. The cache is deleted when no topic is human-only any more.
 
 ## Tasks
 

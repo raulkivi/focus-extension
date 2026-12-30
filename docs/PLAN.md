@@ -43,6 +43,7 @@
     YouTube's bot check redirected to `www.google.com`, which the extension would have followed before.
   - [ ] Owner: run `npm run check:live` from a normal connection. The bot check left the AI label itself unconfirmed.
 - [x] Backup import says when it added Human-made only topics or always-hidden channels
+- [x] The list of checked videos is deleted when no topic is Human-made only any more
 - [x] A YouTube bot check stops the AI label requests and is not stored as "not labelled"
 - [x] A title or description that is exactly "Made with AI" no longer counts as the AI label (new marker not rechecked live)
 
@@ -60,7 +61,7 @@ Details, fixes and first tests: [threat-model.md](threat-model.md).
 - [x] F-5: backup import says when it turns on Human-made only (#12)
 - [x] F-6: timeout and redirect rule for label requests (#13)
 - [x] F-6: bot checks count as a refusal (#17)
-- [ ] F-7: clear the list of checked videos (#14)
+- [x] F-7: clear the list of checked videos (#14)
 
 ## Known limitations
 

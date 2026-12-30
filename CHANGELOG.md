@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The stored list of checked videos is deleted when no topic is **Human-made only** any more.
+
 ### Fixed
 
 - **Human-made only** no longer hides a video because its description, or the title of a suggested video, is exactly
