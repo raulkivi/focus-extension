@@ -1,4 +1,4 @@
-import { defaultId } from './id.js';
+import { defaultId, isTextLike, storedId } from './id.js';
 
 /**
  * Topic model: { id, name, keywords: string[], enabled: boolean, humanOnly: boolean }.
@@ -30,9 +30,9 @@ export function sanitizeTopics(value) {
   return value
     .filter((t) => t && typeof t === 'object' && typeof t.name === 'string' && t.name.trim())
     .map((t) => ({
-      id: String(t.id ?? defaultId()),
+      id: storedId(t.id),
       name: t.name.trim(),
-      keywords: Array.isArray(t.keywords) ? parseKeywords(t.keywords) : [],
+      keywords: Array.isArray(t.keywords) ? parseKeywords(t.keywords.filter(isTextLike)) : [],
       enabled: t.enabled !== false,
       humanOnly: t.humanOnly === true,
     }));

@@ -71,6 +71,13 @@ describe('sanitizeTopics', () => {
     expect(Object.keys(t)).toEqual(['id', 'name', 'keywords', 'enabled', 'humanOnly']);
   });
 
+  it('drops keywords and replaces ids that are not text or numbers', () => {
+    const junk = { toString: 1 }; // valid JSON that throws when turned into text
+    const [topic] = sanitizeTopics([{ id: junk, name: 'A', keywords: ['chess', junk, null, 1984] }]);
+    expect(topic.keywords).toEqual(['chess', '1984']);
+    expect(topic.id).toEqual(expect.stringMatching(/./));
+  });
+
   it('returns [] for non-arrays', () => {
     expect(sanitizeTopics(undefined)).toEqual([]);
   });

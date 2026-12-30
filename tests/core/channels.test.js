@@ -126,6 +126,27 @@ describe('addChannel', () => {
   });
 });
 
+// "Ann" listed by name and "Bob" by handle turn out to be one channel once Ann's handle is known.
+describe('entries that turn out to be the same channel', () => {
+  const ann = { id: '1', name: 'Ann', handle: null, rule: 'allow' };
+  const bob = { id: '2', name: 'Bob', handle: '@b', rule: 'allow' };
+
+  it('become one when a channel is added', () => {
+    const { channels } = addChannel({ channels: [ann, bob] }, { name: 'Ann', handle: '@b', rule: 'block' });
+    expect(channels).toEqual([{ ...ann, handle: '@b', rule: 'block' }]);
+  });
+
+  it('become one when stored channels are read', () => {
+    expect(sanitizeChannels([ann, bob, { id: '3', name: 'Ann', handle: '@b', rule: 'allow' }])).toEqual([{ ...ann, handle: '@b' }]);
+  });
+
+  it('stay apart when they have different handles', () => {
+    const other = { ...ann, handle: '@ann' };
+    const { channels } = addChannel({ channels: [other, { ...bob, name: 'Ann' }] }, { name: 'Ann', rule: 'block' });
+    expect(channels.map((c) => c.handle)).toEqual(['@ann', '@b']);
+  });
+});
+
 describe('moveChannel and removeChannel', () => {
   it('changes the rule of one channel', () => {
     expect(moveChannel(settings(jon, rusty), 'j', 'block').channels).toEqual([{ ...jon, rule: 'block' }, rusty]);

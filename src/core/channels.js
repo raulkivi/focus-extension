@@ -1,4 +1,4 @@
-import { defaultId } from './id.js';
+import { defaultId, storedId } from './id.js';
 import { normalizeText } from './text.js';
 
 /**
@@ -42,11 +42,15 @@ export function createChannel({ name, handle = null, rule }, makeId = defaultId)
   return { id: makeId(), name: cleanName, handle: cleanHandle, rule };
 }
 
-/** Add `channel`, or give its rule (and handle, if missing) to the entries it already has. */
+/**
+ * Add `channel`, or give its rule (and handle, if missing) to the entries it already has.
+ * A new handle can show that two entries are one channel; the first stays, so no channel is ever listed twice.
+ */
 function upsert(channels, channel) {
   if (!channels.some((c) => sameChannel(c, channel))) return [...channels, channel];
-  return channels.map((c) =>
-    (sameChannel(c, channel) ? { ...c, handle: c.handle ?? channel.handle, rule: channel.rule } : c));
+  return channels
+    .map((c) => (sameChannel(c, channel) ? { ...c, handle: c.handle ?? channel.handle, rule: channel.rule } : c))
+    .filter((c, i, list) => list.findIndex((other) => sameChannel(other, c)) === i);
 }
 
 /** Defensive parse of stored channels: drop junk, merge duplicates, never throw. */
@@ -54,7 +58,7 @@ export function sanitizeChannels(value) {
   if (!Array.isArray(value)) return [];
   return value
     .filter((c) => c && typeof c === 'object' && typeof c.name === 'string' && c.name.trim() && CHANNEL_RULES.includes(c.rule))
-    .map((c) => ({ id: String(c.id ?? defaultId()), name: c.name.trim(), handle: parseHandle(c.handle), rule: c.rule }))
+    .map((c) => ({ id: storedId(c.id), name: c.name.trim(), handle: parseHandle(c.handle), rule: c.rule }))
     .reduce(upsert, []);
 }
 

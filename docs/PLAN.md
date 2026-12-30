@@ -46,6 +46,15 @@
 - [x] The list of checked videos is deleted when no topic is Human-made only any more
 - [x] A YouTube bot check stops the AI label requests and is not stored as "not labelled"
 - [x] A title or description that is exactly "Made with AI" no longer counts as the AI label (new marker not rechecked live)
+- [x] Random-input tests (fast-check) for backups, stored settings, phrases and the label cache; they found two import bugs
+
+### Code scanning alerts (OpenSSF Scorecard, 2026-12-30)
+
+- [x] Fuzzing: `tests/fuzz/`
+- SAST: rises by itself, as CodeQL now runs on every pull request
+- Maintained: clears by itself once the repository is 90 days old (2027-03-23)
+- Code-Review and Branch-Protection: need a second person to approve; with one maintainer that would block every merge
+- [ ] CII-Best-Practices (owner): optional questionnaire at bestpractices.dev
 
 ### Threat model findings
 

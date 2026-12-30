@@ -51,6 +51,8 @@ Threats, ratings and open findings: [threat-model.md](threat-model.md).
   not lost as an unhandled rejection.
 - A backup file can come from someone else, so its contents are sanitized, and the import result says how many added topics
   are Human-made only (which sends requests to YouTube) and how many added channels are always hidden.
+- `tests/fuzz/untrustedInput.test.js` feeds random input (fast-check) to the code that parses backups, stored settings, the
+  label cache and phrases. Each run uses new input, and a failure prints the seed and the smallest failing case.
 - The focus bar's buttons ignore clicks that are not `isTrusted`, so YouTube's scripts cannot press Pause and change the
   synced settings. The shadow root stays open: a page can still read the bar or cover it to trick the user into a click.
 - Accepted risk: YouTube's own scripts can see the hide attribute and the injected `<style>`, so the site could
@@ -148,6 +150,9 @@ runs 150 ms after mutations pause, and at least every 600 ms while they keep com
 
 A handle decides when both the list entry and the video have one; otherwise the whole normalized name does. The watch
 sidebar shows no handles, so there the name always decides, and `block` wins if namesakes disagree.
+
+Two entries can turn out to be one channel: "Ann" without a handle, and "Bob" with `@b`, once Ann's handle is `@b`. They
+are merged into the first, so no channel is listed twice.
 
 ### Live selector check
 
