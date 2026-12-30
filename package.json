@@ -17,7 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "node build.mjs",
-    "zip": "npm run build && cd dist && zip -qr ../youtube-focus.zip .",
+    "zip": "npm run build && node scripts/zip.mjs",
     "test:e2e": "node e2e/smoke.mjs",
     "check:live": "node scripts/live-check.mjs",
     "icons": "node scripts/icons.mjs",

@@ -13,6 +13,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Security
 
 - The focus bar ignores clicks made by scripts in YouTube's page, which could pause focus on all your synced devices.
+- Importing a backup now says how many imported topics are Human-made only, which sends requests to YouTube, and how many
+  imported channels are always hidden.
 
 ## [0.2.1] - 2026-12-23
 

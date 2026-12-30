@@ -26,7 +26,7 @@ script keeps in `chrome.storage.local`.
 | Core domain | `src/core/text.js`, `id.js`, `topics.js`, `channels.js` (channel allow/block entries), `channelRules.js`, `focusPolicy.js` (`FocusPolicy`: channel rules, then topics), `matcher.js`, `topicOps.js`, `badge.js`, `pause.js`, `explain.js`, `packs.js`, `backup.js`, `welcome.js` (welcome-page picks → settings), `videoLabel.js` (decision → label text), and for the AI fallback `aiFallback.js` (cache and queue per tab), `classifyPort.js`, `topicClassifier.js` (sessions), `aiPrompt.js`, `aiModel.js`, and for human-only topics `aiLabels.js` (`AiLabels`: queue per tab), `labelCache.js` (`LabelCache`: expiry, cap, merge between tabs), `labelRetention.js` (when the cache is deleted) | No (pure) | unit |
 | Persistence | `src/core/settings.js` (`SettingsStore`; fields `enabled`, `surfaces`, `topics`, `pausedUntil`, `pauseLength`, `focusBar`, `dimHidden`, `videoLabels`, `aiFallback`, and `channels` under its own storage key because of the 8 KB item limit), `chromeStorage.js` (adapters `chromeSyncStorage`, `chromeLocalStorage`) | Adapter only | unit (in-memory fake) |
 | Content logic | `src/content/page.js`, `selectors.js`, `extractor.js`, `handle.js`, `pageChannel.js` (channel of the video being watched), `hider.js`, `labeler.js` (`AttributeLabeler`), `feedFilter.js`, `session.js` (`FocusSession`), `focusBar.js` (`FocusBar`, shadow root), `debounce.js`, `aiLabelFetch.js` (`createLabelFetcher`; `fetch` is injected) | DOM only | unit (jsdom + fixtures) |
-| UI helpers | `src/ui/errors.js` (`reportingErrors`), `src/ui/components.js` (`switchButton`, `chip`, `card`, `sectionTitle`), `src/popup/model.js` (`popupModel`: popup and focus-bar mode and copy), `src/ui/titleVerdict.js` (Test a video title copy), `src/ui/modelSetup.js` (AI model state and download) | No | unit |
+| UI helpers | `src/ui/errors.js` (`reportingErrors`), `src/ui/components.js` (`switchButton`, `chip`, `card`, `sectionTitle`), `src/popup/model.js` (`popupModel`: popup and focus-bar mode and copy), `src/ui/titleVerdict.js` (Test a video title copy), `src/ui/importReport.js` (backup import result), `src/ui/modelSetup.js` (AI model state and download) | No | unit |
 | Wiring / UI | `src/content/index.js`, `src/background/index.js`, `src/popup/index.js`, `src/options/`, `src/welcome/`, `src/ui/dom.js` | Yes | e2e (`e2e/smoke.mjs` loads the area files in `e2e/`) |
 
 ## Security
@@ -49,6 +49,8 @@ Threats, ratings and open findings: [threat-model.md](threat-model.md).
 - Message payloads are validated: `badgeText` accepts only positive integers for the badge.
 - Popup and options wrap storage writes in `reportingErrors`, so a `chrome.storage.sync` quota error is shown,
   not lost as an unhandled rejection.
+- A backup file can come from someone else, so its contents are sanitized, and the import result says how many added topics
+  are Human-made only (which sends requests to YouTube) and how many added channels are always hidden.
 - The focus bar's buttons ignore clicks that are not `isTrusted`, so YouTube's scripts cannot press Pause and change the
   synced settings. The shadow root stays open: a page can still read the bar or cover it to trick the user into a click.
 - Accepted risk: YouTube's own scripts can see the hide attribute and the injected `<style>`, so the site could
@@ -155,6 +157,22 @@ when the watch page's own channel is unreadable, or when a video link in the sur
 The same run asks about three videos known to carry YouTube's AI label, through the extension's own `createLabelFetcher`
 (`checkAiLabel` in `scripts/livePages.js`). `ai-label` is `broken` when at least two of them could be read and none
 shows a marker, which means YouTube reworded the label; a removed sample video only makes it `inconclusive`.
+
+### Release build
+
+Pushing a tag such as `v0.3.0` starts `.github/workflows/release.yml`, so the store package comes from a tagged commit and
+not from someone's computer:
+
+1. `checks` runs all of `ci.yml`.
+2. `package` stops unless the tag is on `main`. It builds, and `scripts/release.mjs` writes the zip, its SHA-256 checksum
+   and the notes. `scripts/releaseInfo.js` stops the release unless the tag equals the version in `package.json`,
+   `package-lock.json` and the built manifest, and `CHANGELOG.md` has a section for it.
+3. `publish` checks the checksum and creates a **draft** release. It is the only job with write access, and it runs no
+   code from npm or the repository.
+
+`scripts/zipDir.js` always starts a new archive and fixes names, dates and modes, so building the same tag again gives the
+same bytes with the same `zip` program. The npm cache is off in `package`. The owner publishes the draft and uploads the
+zip to the Chrome Web Store by hand, so GitHub holds no store credentials. `tests/workflows.test.js` guards these rules.
 
 ## AI fallback (optional)
 
