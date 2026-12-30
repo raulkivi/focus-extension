@@ -13,10 +13,11 @@ export function createLabelFetcher({ fetch, markers = AI_LABEL_MARKERS, language
       throw new TypeError(`Not a video id: ${String(videoId)}`);
     }
     // Cookies are omitted so the request is not tied to the signed-in account, and the referrer so YouTube does not
-    // learn which page listed the video.
+    // learn which page listed the video. A redirect fails, because it could lead to another site.
     const response = await fetch(`/watch?v=${videoId}`, {
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
+      redirect: 'error',
       headers: { 'Accept-Language': language },
       signal,
     });

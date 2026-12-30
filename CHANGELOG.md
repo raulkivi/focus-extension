@@ -10,9 +10,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - The stored list of checked videos is deleted when no topic is **Human-made only** any more.
 
+### Fixed
+
+- A request for the AI label that never ends is stopped after 20 seconds, so it no longer blocks later checks.
+
 ### Security
 
 - The focus bar ignores clicks made by scripts in YouTube's page, which could pause focus on all your synced devices.
+- The requests for **Human-made only** topics no longer follow redirects, so they cannot reach another site.
 - Importing a backup now says how many imported topics are Human-made only, which sends requests to YouTube, and how many
   imported channels are always hidden.
 
