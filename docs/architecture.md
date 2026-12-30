@@ -94,6 +94,9 @@ On every (debounced) scan:
    enclosing `ytd-rich-section-renderer` is hidden so the heading disappears too.
 4. For each video item of the current surface:
    - no title rendered yet → skip it; a later mutation triggers a rescan
+   - an ad (`AD_SLOT`) is evaluated like a video. Without a readable title it matches no topic, so it is hidden while a
+     topic is active, and the AI is not asked. On the home feed the item around the slot is hidden, so no gap stays.
+     An empty slot is ignored
    - Shorts link and the Shorts switch is on → hide
    - else, if the surface is on, `FocusPolicy` decides: blocked channel → hide; allowed channel → keep; no active
      topic → keep; no topic match → ask the AI fallback, and hide

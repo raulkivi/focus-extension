@@ -77,6 +77,23 @@ export const compactItem = (title) => `
     <ytd-channel-name><div id="text">Sidebar Channel</div></ytd-channel-name>
   </ytd-compact-video-renderer>`;
 
+// Ads: element and class names come from YouTube's own page scripts (December 2026). YouTube showed no ads during the
+// checks, so the nesting inside the slot is an assumption.
+export const adSlot = (content) => `<ytd-ad-slot-renderer><div id="fulfilled-layout"><ytd-in-feed-ad-layout-renderer>${content}</ytd-in-feed-ad-layout-renderer></div></ytd-ad-slot-renderer>`;
+/** Current layout: the headline has an ad class of its own, and the link leads to the ad server. */
+export const adHeadline = (title) => `
+  <feed-ad-metadata-view-model class="ytwFeedAdMetadataViewModelHost">
+    <a href="https://www.googleadservices.com/pagead/aclk?x=1"><span class="ytwFeedAdMetadataViewModelHostTextsStyleStandardHeadline" title="${title}">${title}</span></a>
+    <span class="ytwFeedAdMetadataViewModelHostTextsStyleStandardDescription">Sponsored · example.com</span>
+  </feed-ad-metadata-view-model>`;
+/** Older layout, still in YouTube's scripts: the same title id as a normal video. */
+export const promotedVideo = (title) => `
+  <ytd-promoted-video-renderer><a href="/watch?v=ad1"><h3 id="video-title" title="${title}">${title}</h3></a></ytd-promoted-video-renderer>`;
+/** An image or shop ad: nothing in it is a readable title. */
+export const imageAd = () => '<ytd-display-ad-renderer><img alt=""></ytd-display-ad-renderer>';
+/** The home feed wraps an ad in a rich item, like a video. */
+export const richAd = (content) => `<ytd-rich-item-renderer><div id="content">${adSlot(content)}</div></ytd-rich-item-renderer>`;
+
 export const shortsShelf = () => `
   <ytd-rich-section-renderer>
     <ytd-rich-shelf-renderer is-shorts>

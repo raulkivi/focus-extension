@@ -32,6 +32,12 @@ describe('sampleSurface', () => {
     expect(s.uncovered).toEqual([{ video: 'n1', element: 'yt-new-card' }]);
   });
 
+  it('leaves ads out of the counts', () => {
+    const s = sample('home', yt.homePage(yt.richItem('Learn Rust') + yt.richAd(yt.imageAd())));
+    expect(s).toMatchObject({ items: 1, withTitle: 1 });
+    expect(sample('search', yt.searchPage(yt.adSlot(yt.promotedVideo('Flights')))).uncovered).toEqual([]);
+  });
+
   it('ignores video links in Shorts shelves and outside the surface', () => {
     const s = sample('search', '<a href="/watch?v=out"></a>' + yt.searchPage(
       '<grid-shelf-view-model><a href="/watch?v=s"></a></grid-shelf-view-model>' + yt.searchResult('Known')));
@@ -60,7 +66,7 @@ describe('assessSample', () => {
     expect(assessSample(healthy)).toEqual({ status: 'ok', problems: [] });
   });
 
-  it('tolerates a few unread items, such as ads and placeholders', () => {
+  it('tolerates a few unread items, such as placeholders', () => {
     expect(assessSample({ ...healthy, withTitle: 8, withChannel: 8 }).status).toBe('ok');
   });
 

@@ -77,7 +77,8 @@ Details, fixes and first tests: [threat-model.md](threat-model.md).
 - YouTube changes its markup without notice. Selectors were last checked against the live site on
   2026-12-22 (search and watch) and 2026-12-23 (home); recheck them with `npm run check:live`. It is run by hand; CI uses fixtures and cannot
   notice a change on YouTube. The signed-in home feed needs a manual look.
-- Ads (`ytd-ad-slot-renderer`) are not filtered.
+- Ads in the feeds are filtered (`ytd-ad-slot-renderer`), but only fixtures were tested: YouTube showed no ads during the checks.
+  - [ ] Owner: look at a home feed, a search and a sidebar with ads. Ads in and around the player are left alone.
 - Keyword matching misses videos that use other words for a topic. Add synonyms as keywords, or try the AI fallback.
 - The AI fallback has been tested only with a fake model; the quality and speed of its real answers are unknown.
 - **Human-made only** hides only what YouTube labels; an unlabelled AI video passes.

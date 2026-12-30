@@ -43,6 +43,12 @@ describe('FocusPolicy with a fallback', () => {
     expect(asked).toEqual([{ title: 'x' }]);
   });
 
+  it('does not ask about something without a title', () => {
+    const { asked, p } = asking({});
+    expect(p.decide({ title: '' })).toEqual({ keep: false, reason: 'no-match' });
+    expect(asked).toEqual([]);
+  });
+
   it('hides a video without an answer', () => {
     expect(asking({}, null).p.decide({})).toEqual({ keep: false, reason: 'no-match' });
   });

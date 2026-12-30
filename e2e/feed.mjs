@@ -26,6 +26,15 @@ export async function run(h) {
   h.check('dimHidden keeps hidden items visible', (await rich()) === 3 && (await visible(page, 'ytd-reel-shelf-renderer')) === 1);
   h.check('dimHidden sets dim mode', (await page.getAttribute('html', 'data-youtube-focus-mode')) === 'dim');
 
+  // Ads: one that matches the topic stays; the others go, whether or not their title can be read.
+  await h.setSettings();
+  const contents = (html) => page.evaluate((h) => { document.querySelector('#contents').innerHTML = h; }, html);
+  const before = await page.locator('#contents').innerHTML();
+  await contents(yt.richAd(yt.adHeadline('Rust course')) + yt.richAd(yt.adHeadline('Cheap flights')) + yt.richAd(yt.imageAd()));
+  await page.waitForFunction(() => document.querySelectorAll('ytd-rich-item-renderer[data-youtube-focus-hidden]').length === 2);
+  h.check('only the on-topic ad stays', (await visible(page, 'ytd-ad-slot-renderer')) === 1);
+  await contents(before);
+
   // Channel lists react live: block the on-topic items' channel, then allow it instead.
   const someChannel = (rule) => [{ id: 'c', name: 'Some Channel', handle: null, rule }];
   await h.setSettings({ channels: someChannel('block') });

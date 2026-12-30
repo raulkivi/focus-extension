@@ -17,6 +17,13 @@ export const VIDEO_ITEMS = {
 };
 
 /**
+ * Every ad in the feeds sits in such a slot. The home feed wraps it in an item of its own, which must go with it.
+ * The names come from YouTube's page scripts (December 2026); no ad was served during the checks, so not seen live.
+ */
+export const AD_SLOT = 'ytd-ad-slot-renderer';
+export const AD_WRAPPER = 'ytd-rich-item-renderer';
+
+/**
  * Shorts shelves. `hide` is the ancestor to hide when it exists, so the
  * shelf's heading and spacing disappear too.
  */
@@ -36,6 +43,7 @@ export const TITLE = [
   '.yt-lockup-metadata-view-model__title',
   'h3[title]',
   '#video-title-link[title]',
+  '[class*="FeedAdMetadataViewModelHostTextsStyle"][class*="Headline"]', // ads
 ];
 export const CHANNEL = [
   'ytd-channel-name #text',
@@ -57,7 +65,7 @@ export const SHORTS_LINK = 'a[href^="/shorts/"], a[href*="youtube.com/shorts/"]'
 export const STACKED_THUMBNAIL = '.ytLockupViewModelCollectionStack2';
 export const STACK_OFFSET_PX = 10;
 
-/** Used only by the live selector check (`npm run check:live`): where each surface's videos can appear. */
+/** Where each surface's videos and ads can appear. */
 export const SURFACE_ROOTS = {
   home: 'ytd-browse[page-subtype="home"]',
   search: 'ytd-search',
