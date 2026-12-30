@@ -35,7 +35,7 @@ Threats, ratings and open findings: [threat-model.md](threat-model.md).
 
 - Permissions: `storage` only. No host permissions; the content script runs on `https://www.youtube.com/*`.
 - The content script makes network requests only for human-only topics: `GET /watch?v=<id>` on its own origin,
-  `credentials: 'omit'` and `referrerPolicy: 'no-referrer'`. The id must match `^[\w-]{11}$`. The response text is only searched for the markers, never parsed
+  `credentials: 'omit'`, `referrerPolicy: 'no-referrer'` and `redirect: 'error'`, so no other site is ever asked. The id must match `^[\w-]{11}$`. The response text is only searched for the markers, never parsed
   or run.
 - The label markers contain unescaped quotes, so a title or description that contains one cannot fake it. Text that
   is exactly `Made with AI` might: finding F-4 in the [threat model](threat-model.md#f-4-a-video-titled-made-with-ai-can-fake-the-ai-label).
@@ -192,10 +192,10 @@ means "no topic", so the feed behaves as without the AI. Details and limits: [ai
    for `AI_LABEL_MARKERS` from `selectors.js`. Without a label, it looks for `BOT_CHECK_MARKERS`.
 4. The answer goes into the cache. `index.js` saves it after a 1 s pause (at most 5 s), merged with what other tabs saved.
    A "labelled" answer also triggers a rescan, which hides the video.
-5. A failed request counts as "not labelled" until the page reloads. HTTP 429 or 403, a bot check (sent with
-   status 200), or three failures in a row, stop all asking until the feature is turned off and on or the page reloads.
-   A bot check is recognised by its reason text, because age-restricted videos should have the same `LOGIN_REQUIRED`
-   status (not checked live).
+5. A failed request, or one stopped after 20 s, counts as "not labelled" until the page reloads. HTTP 429 or 403, a bot
+   check (sent with status 200), or three failures in a row, stop all asking until the feature is turned off and on or the
+   page reloads. A bot check is recognised by its reason text, because age-restricted videos should have the same
+   `LOGIN_REQUIRED` status (not checked live).
 6. Pause, the master switch or no active human-only topic aborts the running requests and empties the queue. An in-app
    navigation empties the queue only.
 

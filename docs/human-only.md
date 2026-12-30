@@ -22,6 +22,8 @@ made with AI.
 | Order of rules | Shorts switch, blocked channel, allowed channel, topic (keyword or on-device AI), then the label check for a human-only topic. An always-shown channel is never checked. |
 | Cookies | Requests are sent without cookies (`credentials: 'omit'`), so they are not tied to the signed-in account. |
 | Referrer | Requests are sent without a referrer (`referrerPolicy: 'no-referrer'`), so YouTube does not learn which page listed the video. |
+| Redirects | Not followed (`redirect: 'error'`), so only `www.youtube.com` is asked. A redirect counts as a failed request. |
+| Time limit | 20 s per request, then it counts as failed; otherwise two requests that never end would block all later checks in the tab. |
 | Permission | None added. The request is same-origin from the content script. |
 
 ## Live findings (2026-12-23, signed out, from the owner's machine)
