@@ -25,9 +25,9 @@
     "store-assets": "npm run build && node scripts/store-assets.mjs"
   },
   "devDependencies": {
-    "esbuild": "^0.28.1",
+    "esbuild": "^0.28.2",
     "jsdom": "^31.3.0",
-    "playwright": "^1.63.0",
-    "vitest": "^5.0.5"
+    "playwright": "^1.66.1",
+    "vitest": "^5.1.2"
   }
 }
