@@ -10,10 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Human-made only** no longer hides a video because its description, or the title of a suggested video, is exactly
   "Made with AI".
+- A request for the AI label that never ends is stopped after 20 seconds, so it no longer blocks later checks.
 
 ### Security
 
 - The focus bar ignores clicks made by scripts in YouTube's page, which could pause focus on all your synced devices.
+- The requests for **Human-made only** topics no longer follow redirects, so they cannot reach another site.
 - Importing a backup now says how many imported topics are Human-made only, which sends requests to YouTube, and how many
   imported channels are always hidden.
 

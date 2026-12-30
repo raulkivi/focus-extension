@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { AiLabels } from '../../src/core/aiLabels.js';
+import { AiLabels, TIMEOUT_MS } from '../../src/core/aiLabels.js';
 import { DEFAULT_SETTINGS } from '../../src/core/settings.js';
 import { settle } from '../fixtures/languageModel.js';
 
@@ -21,17 +21,23 @@ function fakeCache(entries = []) {
 /** `asked` holds the requests; answer them with resolve/reject. */
 function setup(options, { cache = fakeCache(), settings = on() } = {}) {
   const asked = [];
+  const timers = new Map(); // handle → { fn, ms }
+  let handles = 0;
   let answers = 0;
   const labels = new AiLabels({
     fetchLabel: (videoId, signal) => new Promise((resolve, reject) => asked.push({ videoId, signal, resolve, reject })),
     cache,
     onAnswer: () => { answers += 1; },
+    setTimer: (fn, ms) => { handles += 1; timers.set(handles, { fn, ms }); return handles; },
+    clearTimer: (handle) => timers.delete(handle),
     ...options,
   });
   if (settings) labels.configure(settings);
   const reply = async (i, method, value) => { asked[i][method](value); await settle(); };
   return {
-    labels, cache, asked, reply,
+    labels, cache, asked, reply, timers,
+    /** Lets the oldest running timer fire. */
+    timeOut: async () => { const [[handle, { fn }]] = timers; timers.delete(handle); fn(); await settle(); },
     answers: () => answers,
     ids: () => asked.map((a) => a.videoId),
     scan: (...ids) => ids.map((id) => labels.isLabelled(video(id))),
@@ -278,5 +284,58 @@ describe('AiLabels', () => {
       await reply(0, 'resolve', false);
       expect(answers()).toBe(0);
     });
+  });
+
+  // Without a limit, two requests that never end would block every later check in the tab.
+  describe('a request that never ends', () => {
+    it('is stopped after the time limit and makes room for the next', async () => {
+      const { asked, ids, scan, timers, timeOut } = setup({ concurrency: 1 });
+      scan('a', 'b');
+      expect([...timers.values()].map((timer) => timer.ms)).toEqual([TIMEOUT_MS]);
+      await timeOut();
+      expect(asked[0].signal.aborted).toBe(true);
+      expect(ids()).toEqual(['a', 'b']);
+    });
+
+    it('counts as a failure: not labelled, not stored, not asked again', async () => {
+      const { cache, ids, scan, timeOut } = setup();
+      scan('a');
+      await timeOut();
+      expect(scan('a')).toEqual([false]);
+      expect(cache.writes).toEqual([]);
+      expect(ids()).toEqual(['a']);
+    });
+
+    it('stops all asking after too many in a row', async () => {
+      const { ids, scan, timeOut } = setup({ concurrency: 1, maxFailures: 2 });
+      scan('a', 'b', 'c');
+      await timeOut();
+      await timeOut();
+      expect(ids()).toEqual(['a', 'b']);
+    });
+
+    it('is ignored when it answers after all', async () => {
+      const { cache, answers, scan, timeOut, reply } = setup();
+      scan('a');
+      await timeOut();
+      await reply(0, 'resolve', true);
+      expect(cache.writes).toEqual([]);
+      expect(answers()).toBe(0);
+    });
+  });
+
+  it.each([['resolve', true], ['reject', new Error('x')]])('leaves no timer behind after a %s', async (method, value) => {
+    const { scan, reply, timers } = setup();
+    scan('a');
+    await reply(0, method, value);
+    expect(timers.size).toBe(0);
+  });
+
+  it('leaves no timer behind when switched off', async () => {
+    const { labels, scan, timers } = setup();
+    scan('a', 'b');
+    labels.configure(off());
+    await settle();
+    expect(timers.size).toBe(0);
   });
 });
