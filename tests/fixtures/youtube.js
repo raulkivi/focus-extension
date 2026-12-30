@@ -77,15 +77,23 @@ export const compactItem = (title) => `
     <ytd-channel-name><div id="text">Sidebar Channel</div></ytd-channel-name>
   </ytd-compact-video-renderer>`;
 
-// Ads: element and class names come from YouTube's own page scripts (December 2026). YouTube showed no ads during the
-// checks, so the nesting inside the slot is an assumption.
-export const adSlot = (content) => `<ytd-ad-slot-renderer><div id="fulfilled-layout"><ytd-in-feed-ad-layout-renderer>${content}</ytd-in-feed-ad-layout-renderer></div></ytd-ad-slot-renderer>`;
-/** Current layout: the headline has an ad class of its own, and the link leads to the ad server. */
-export const adHeadline = (title) => `
-  <feed-ad-metadata-view-model class="ytwFeedAdMetadataViewModelHost">
-    <a href="https://www.googleadservices.com/pagead/aclk?x=1"><span class="ytwFeedAdMetadataViewModelHostTextsStyleStandardHeadline" title="${title}">${title}</span></a>
-    <span class="ytwFeedAdMetadataViewModelHostTextsStyleStandardDescription">Sponsored · example.com</span>
-  </feed-ad-metadata-view-model>`;
+// Ads. An image ad on the home feed was recorded by a user (December 2026); it is trimmed, without its tracking links.
+// The search and sidebar layouts are assumed to use the same slot, as YouTube's page scripts say.
+export const adSlot = (content) => `<ytd-ad-slot-renderer layout=""><div id="fulfilled-layout"><ytd-in-feed-ad-layout-renderer><div id="rendering-content">${content}</div></ytd-in-feed-ad-layout-renderer></div></ytd-ad-slot-renderer>`;
+export const adHeadline = (title, { advertiser = 'Bluehost', text = 'Sign up now' } = {}) => `
+  <top-landscape-image-layout-view-model>
+    <ad-button-view-model><a href="https://www.googleadservices.com/pagead/aclk?x=1" aria-label="Visit site"><span class="ytAttributedStringHost">Visit site</span></a></ad-button-view-model>
+    <feed-ad-metadata-view-model class="ytwFeedAdMetadataViewModelHostIsClickableAdComponent">
+      <div class="ytwFeedAdMetadataViewModelHostMetadata ytwFeedAdMetadataViewModelHostMetadataNoBottomMargin">
+        <div class="ytwFeedAdMetadataViewModelHostTextsStyleStandardHeadline"><span class="ytAttributedStringHost"><a href="https://www.googleadservices.com/pagead/aclk?x=1">${title}</a></span></div>
+        <span class="ytAttributedStringHost ytwFeedAdMetadataViewModelHostTextsStyleStandardDescription"><a href="https://www.googleadservices.com/pagead/aclk?x=1">${text}</a></span>
+        <div class="ytwFeedAdMetadataViewModelHostMetadataAdBadgeDetailsLineContainerStyleStandard">
+          <ad-badge-view-model><badge-shape><div class="ytBadgeShapeText">Sponsored</div></badge-shape></ad-badge-view-model>
+          <ad-details-line-view-model class="ytwAdDetailsLineViewModelHostIsClickableAdComponent"><span class="ytAttributedStringHost ytwAdDetailsLineViewModelHostTextStyleStandardBrowse" role="text">${advertiser}</span></ad-details-line-view-model>
+        </div>
+      </div>
+    </feed-ad-metadata-view-model>
+  </top-landscape-image-layout-view-model>`;
 /** Older layout, still in YouTube's scripts: the same title id as a normal video. */
 export const promotedVideo = (title) => `
   <ytd-promoted-video-renderer><a href="/watch?v=ad1"><h3 id="video-title" title="${title}">${title}</h3></a></ytd-promoted-video-renderer>`;

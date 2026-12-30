@@ -41,6 +41,19 @@ describe('ads in the feeds', () => {
     expect(hidden()).toEqual([]);
   });
 
+  it('applies the channel lists to the advertiser', () => {
+    const html = yt.homePage(yt.richAd(yt.adHeadline('Rust hosting')) + yt.richAd(yt.adHeadline('Flights', { advertiser: 'Jon' })));
+    const channel = (name, rule) => ({ id: name, name, handle: null, rule });
+    scan(html, HOME, { channels: [channel('Bluehost', 'block'), channel('Jon', 'allow')] });
+    expect(document.querySelectorAll('ytd-rich-item-renderer')[0].hasAttribute(HIDDEN_ATTR)).toBe(true);
+    expect(hidden()).toHaveLength(1);
+  });
+
+  it('does not match a topic on the small print', () => {
+    scan(yt.homePage(yt.richAd(yt.adHeadline('One price', { text: 'Rust, Go and more' }))), HOME);
+    expect(hidden()).toEqual(['ytd-rich-item-renderer']);
+  });
+
   it('hides an ad whose title cannot be read', () => {
     scan(yt.homePage(yt.richAd(yt.imageAd())), HOME);
     expect(hidden()).toEqual(['ytd-rich-item-renderer']);

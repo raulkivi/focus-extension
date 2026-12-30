@@ -63,7 +63,7 @@ recommended video that doesn't match one of them.
   - Search results
   - Watch-page sidebar ("Up next")
   - Shorts: hides Shorts shelves and Shorts videos everywhere
-  - Ads in the first three follow the same rules as videos: one stays only if it matches an active topic. An ad without a
+  - Ads in the first three follow the same rules as videos: one stays only if its title or advertiser matches an active topic. An ad without a
     readable title is hidden. Ads that play in or around the video are not affected.
 - **Popup:** the number of hidden items with a breakdown, a **Show them** button that dims them on the current tab,
   and a **Pause** button that ends by itself. The toolbar badge shows the same count.

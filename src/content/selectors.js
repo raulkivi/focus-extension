@@ -18,7 +18,7 @@ export const VIDEO_ITEMS = {
 
 /**
  * Every ad in the feeds sits in such a slot. The home feed wraps it in an item of its own, which must go with it.
- * The names come from YouTube's page scripts (December 2026); no ad was served during the checks, so not seen live.
+ * Seen on a live home feed (December 2026). For search and the sidebar the name comes from YouTube's page scripts.
  */
 export const AD_SLOT = 'ytd-ad-slot-renderer';
 export const AD_WRAPPER = 'ytd-rich-item-renderer';
@@ -50,6 +50,7 @@ export const CHANNEL = [
   '#channel-name #text',
   '.ytContentMetadataViewModelMetadataText',
   '.yt-content-metadata-view-model__metadata-text',
+  'ad-details-line-view-model', // the advertiser of an ad
 ];
 /** Search results have it; watch-sidebar lockups do not (checked live, December 2026). */
 export const CHANNEL_LINK = 'a[href^="/@"], a[href^="/channel/"]';
