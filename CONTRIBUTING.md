@@ -44,7 +44,7 @@ For the owner:
 4. Read the draft and publish it. Download its zip, compare it with `sha256sum --check`, and upload that file to the Chrome
    Web Store.
 
-To check a published zip, run `npm ci`, `npm run build` and `node scripts/release.mjs v1.2.3` on the tag, and compare the
+To check a published zip, use the Node major version of `.github/workflows/release.yml` (24), run `npm ci`, `npm run build` and `node scripts/release.mjs v1.2.3` on the tag, and compare the
 checksums.
 
 ## License

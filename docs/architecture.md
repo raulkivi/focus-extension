@@ -182,8 +182,8 @@ not from someone's computer:
 3. `publish` checks the checksum and creates a **draft** release. It is the only job with write access, and it runs no
    code from npm or the repository.
 
-`scripts/zipDir.js` always starts a new archive and fixes names, dates and modes, so building the same tag again gives the
-same bytes with the same `zip` program. The npm cache is off in `package`. The owner publishes the draft and uploads the
+`scripts/zipDir.js` writes the zip itself, so it needs no `zip` program (Windows has none). It always starts a new
+archive and fixes names, dates and modes, so building the same tag again gives the same bytes with the same Node version. The npm cache is off in `package`. The owner publishes the draft and uploads the
 zip to the Chrome Web Store by hand, so GitHub holds no store credentials. `tests/workflows.test.js` guards these rules.
 
 ## AI fallback (optional)
