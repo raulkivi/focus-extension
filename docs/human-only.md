@@ -1,6 +1,6 @@
 # Human-made only topics: plan
 
-**Last changed:** 2026-12-24 · **Source:** https://github.com/raulkivi/focus-extension
+**Last changed:** 2026-12-30 · **Source:** https://github.com/raulkivi/focus-extension
 
 Status: done (HO-1 to HO-9). Decisions confirmed by the owner on 2026-12-23.
 
